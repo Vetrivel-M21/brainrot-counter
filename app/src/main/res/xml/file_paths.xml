@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path name="evidence_reports" path="evidence" />
+    <files-path name="evidence_reports_internal" path="evidence" />
+</paths>
+

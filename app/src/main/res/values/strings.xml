@@ -1,0 +1,25 @@
+<resources>
+    <!-- App name does NOT contain Instagram or Meta (Google Play trademark compliance) -->
+    <string name="app_name">BrainRot Counter</string>
+    <string name="accessibility_service_label">BrainRot Counter</string>
+    <string name="accessibility_service_description">Detects when short-video reels are scrolled in Instagram to count them and display your daily focus score. Does not read, store, or transmit your messages, posts, or personal content.</string>
+
+    <string name="disclaimer_affiliation">Not affiliated with Instagram or Meta.</string>
+    <string name="disclaimer_medical">For fun and awareness. Not a medical tool.</string>
+    <string name="tile_pause_tracking">BrainRot Tracking</string>
+    <string name="data_safety_summary">All data is kept strictly on-device. The only user-entered data is the daily scroll limit.</string>
+
+    <!-- OEM Accessibility Text Variants (Build.MANUFACTURER) -->
+    <string name="oem_wording_disclaimer">Wording may differ slightly on your phone model.</string>
+    <string name="oem_path_stock">Settings &gt; Accessibility &gt; Downloaded apps (or Installed apps)</string>
+    <string name="oem_path_samsung">Settings &gt; Accessibility &gt; Installed apps</string>
+    <string name="oem_path_xiaomi">Settings &gt; Additional settings &gt; Accessibility &gt; Downloaded services</string>
+    <string name="oem_path_oppo">Settings &gt; Additional settings (or Accessibility) &gt; Accessibility &gt; Downloaded apps</string>
+    <string name="oem_path_vivo">Settings &gt; Accessibility &gt; Downloaded services</string>
+
+    <string name="toast_find_service">Find BrainRot Counter and turn it on</string>
+    <string name="payment_app_warning">Some payment apps block payments while accessibility or overlay is on. Use Pause tracking before paying.</string>
+    <string name="not_now">Not now</string>
+    <string name="permission_help_title">Permission Guide</string>
+</resources>
+

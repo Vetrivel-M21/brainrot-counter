@@ -1,0 +1,334 @@
+package com.brainrotcounter.app.ui.stats
+
+import com.brainrotcounter.app.ui.theme.ClayTheme
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.brainrotcounter.app.data.local.DailyCountEntity
+import com.brainrotcounter.app.data.local.HourlyCountEntity
+import com.brainrotcounter.app.data.local.SessionEntity
+import com.brainrotcounter.app.data.preferences.SettingsStore
+import com.brainrotcounter.app.data.repository.DailyCountRepository
+import com.brainrotcounter.app.domain.Achievement
+import com.brainrotcounter.app.domain.SpecimenRank
+import com.brainrotcounter.app.ui.components.AchievementInkIcon
+import com.brainrotcounter.app.ui.components.ClayCard
+import com.brainrotcounter.app.ui.components.ClayChip
+import com.brainrotcounter.app.ui.components.ClaySecondaryButton
+import com.brainrotcounter.app.ui.components.RubberStampBadge
+import com.brainrotcounter.app.ui.theme.InkLight
+import com.brainrotcounter.app.ui.theme.InkMutedLight
+import com.brainrotcounter.app.ui.theme.LabGreen
+import com.brainrotcounter.app.ui.theme.PaperBackground
+import com.brainrotcounter.app.ui.theme.clay
+import com.brainrotcounter.app.util.DateUtils
+import kotlinx.coroutines.flow.flowOf
+
+@Composable
+fun StatsScreen(
+    history: List<DailyCountEntity>,
+    activeDates: Set<String> = emptySet(),
+    dailyLimit: Int = 100,
+    repository: DailyCountRepository? = null,
+    settingsStore: SettingsStore? = null,
+    onNavigateCollection: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+
+    var selectedRangeDays by remember { mutableIntStateOf(7) }
+    var hourlyCounts by remember { mutableStateOf<List<HourlyCountEntity>>(emptyList()) }
+    var sessions by remember { mutableStateOf<List<SessionEntity>>(emptyList()) }
+
+    val dailyCounts = remember(history) { history.associate { it.date to it.count } }
+    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsState(initial = emptyList())
+    val existingUnlocksMap = remember(existingUnlocks) { existingUnlocks.associateBy { it.id } }
+
+    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsState(initial = true)
+    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsState(initial = 0)
+    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsState(initial = false)
+    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsState(initial = 0L)
+
+    // Query hourly records and sessions for analytics
+    LaunchedEffect(repository) {
+        if (repository != null) {
+            val sevenDaysAgo = DateUtils.getDateDaysAgo(7)
+            repository.getHourlyCountsSince(sevenDaysAgo).collect {
+                hourlyCounts = it
+            }
+        }
+    }
+
+    LaunchedEffect(repository) {
+        if (repository != null) {
+            sessions = repository.getAllSessions()
+        }
+    }
+
+    val todayDate = DateUtils.getTodayDate()
+    val todayEntity = history.find { it.date == todayDate } ?: DailyCountEntity(date = todayDate, count = 0)
+    val yesterdayDate = DateUtils.getDateDaysAgo(1)
+    val yesterdayEntity = history.find { it.date == yesterdayDate }
+
+    val displayList = remember(history, selectedRangeDays) {
+        val countNeeded = selectedRangeDays
+        val list = mutableListOf<DailyCountEntity>()
+        for (i in 0 until countNeeded) {
+            val d = DateUtils.getDateDaysAgo(i.toLong())
+            val existing = history.find { it.date == d }
+            list.add(existing ?: DailyCountEntity(date = d, count = 0))
+        }
+        list.reversed()
+    }
+
+    val maxCount = (displayList.maxOfOrNull { it.count } ?: 50).coerceAtLeast(dailyLimit + 20)
+    val underLimitStreak = remember(activeDates, dailyCounts, dailyLimit) {
+        SpecimenRank.computeCalendarStreak(activeDates, dailyCounts, dailyLimit)
+    }
+
+    val unlockedCount = remember(
+        activeDates, dailyCounts, hourlyCounts, quizCompleted, documentarySwaps, isOverlayHidden, zenModeStartTime, dailyLimit, existingUnlocksMap
+    ) {
+        val progressMap = Achievement.evaluate(
+            activeDates = activeDates,
+            dailyCounts = dailyCounts,
+            hourlyCounts = hourlyCounts,
+            documentarySwaps = documentarySwaps,
+            isOverlayHidden = isOverlayHidden,
+            zenModeStartTime = zenModeStartTime,
+            dailyLimit = dailyLimit,
+            isGoalSet = quizCompleted,
+            existingUnlocks = existingUnlocksMap
+        )
+        progressMap.count { it.value.unlocked }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ClayTheme.colors.background)
+            .verticalScroll(scrollState)
+            .padding(16.dp)
+    ) {
+        // Dossier Header with Rubber Stamp
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "LAB OBSERVATION ARCHIVE",
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    color = ClayTheme.colors.inkMuted,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Analytics & Trends",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = ClayTheme.colors.ink
+                )
+            }
+            Box(modifier = Modifier.clickable { onNavigateCollection() }) {
+                RubberStampBadge(rank = SpecimenRank.fromStreak(underLimitStreak), rotation = -3f)
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 1. Hero Progress Row: Count-up, Goal Ring, vs Yesterday Delta
+        HeroProgressRow(
+            todayCount = todayEntity.count,
+            dailyLimit = dailyLimit,
+            yesterdayCount = yesterdayEntity?.count
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 2. Bar Chart Section (7 Days vs 30 Days)
+        ClayCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "REELS OBSERVED ($selectedRangeDays DAYS)",
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    color = ClayTheme.colors.inkMuted
+                )
+                // Range Toggle Clay Chips
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ClayChip(
+                        label = "7D",
+                        selected = selectedRangeDays == 7,
+                        onClick = { selectedRangeDays = 7 }
+                    )
+                    ClayChip(
+                        label = "30D",
+                        selected = selectedRangeDays == 30,
+                        onClick = { selectedRangeDays = 30 }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Animated Bar Chart drawn with Canvas
+            AnimatedBarChart(
+                displayList = displayList,
+                dailyLimit = dailyLimit,
+                maxCount = maxCount
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 3. "When You Scroll" 24h x 7d Dot-Matrix Heatmap
+        ClayCard {
+            Text(
+                text = "SCROLL ACTIVITY MATRIX (24H × 7D)",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                color = ClayTheme.colors.inkMuted
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Darker ink = heavier scroll volume. Pinpoints late-night habit zones.",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = ClayTheme.colors.inkMuted
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+
+            HourlyHeatmap(hourlyCounts = hourlyCounts)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 4. Three Deterministic Insight Cards
+        DeterministicInsightsSection(
+            history = history,
+            hourlyCounts = hourlyCounts,
+            sessions = sessions,
+            dailyLimit = dailyLimit,
+            underLimitStreak = underLimitStreak
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 5. Specimen Collection Summary Tile (Replaces SpecimenLogbookSection)
+        ClayCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onNavigateCollection() }
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clay(
+                                elevation = 4.dp,
+                                color = LabGreen.copy(alpha = 0.16f),
+                                cornerRadius = 14.dp
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AchievementInkIcon(iconKey = "lab_veteran", tint = LabGreen, size = 26.dp)
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column {
+                        Text(
+                            text = "SPECIMEN COLLECTION",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                            color = ClayTheme.colors.inkMuted,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Milestones ($unlockedCount / ${Achievement.entries.size})",
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                            color = ClayTheme.colors.ink
+                        )
+                    }
+                }
+
+                ClaySecondaryButton(
+                    onClick = { onNavigateCollection() }
+                ) {
+                    Text(
+                        text = "VIEW ALL →",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                        color = ClayTheme.colors.ink
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 6. Data Export (CSV via Share Sheet)
+        ClayCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = "EXPORT ARCHIVE", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = ClayTheme.colors.inkMuted)
+                    Text(text = "Export observation log (CSV)", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = ClayTheme.colors.ink)
+                    Text(
+                        text = "Clean CSV of daily counts and hourly buckets. Stays 100% on device.",
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        color = ClayTheme.colors.inkMuted
+                    )
+                }
+                ClaySecondaryButton(
+                    onClick = {
+                        exportArchiveCsv(context, history, hourlyCounts)
+                    }
+                ) {
+                    Text(text = "EXPORT ↗", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = ClayTheme.colors.ink)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+}
