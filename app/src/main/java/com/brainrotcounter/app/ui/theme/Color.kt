@@ -11,8 +11,10 @@ val ClayCardSecondary = Color(0xFFE3D5BA)
 val InkText = Color(0xFF2A2620)
 val InkTextMuted = Color(0xFF5C5449)
 val LabGreen = Color(0xFF2E7D5B)
+val LabGreenText = Color(0xFF24694C) // High contrast (>= 4.5:1) small text green on light paper/clay
 val LabGreenLight = Color(0xFF38966E)
 val StampRed = Color(0xFFC2402F)
+val StampRedText = Color(0xFFA93526) // High contrast (>= 4.5:1) small text red on light paper/clay
 val StampRedLight = Color(0xFFF7DFDB)
 val HighlighterYellow = Color(0xFFF2D45C)
 val ClayShadowColor = Color(0xFF5B4636)
@@ -59,7 +61,7 @@ val ClayCardNightSecondary = Color(0xFF2D2923)
 val SurfaceNight = ClayCardNightPrimary
 val SurfaceNightHover = ClayCardNightSecondary
 val TextNight = Color(0xFFEADFC9)
-val TextMutedNight = Color(0xFF9E9384)
+val TextMutedNight = Color(0xFFB5AA99)
 val LineNight = Color(0xFF474036)
 
 @Immutable
@@ -70,7 +72,9 @@ data class ClayPalette(
     val ink: Color,
     val inkMuted: Color,
     val green: Color,
+    val greenText: Color,
     val stampRed: Color,
+    val stampRedText: Color,
     val highlighter: Color,
     val shadowColor: Color,
     val outline: Color,
@@ -89,7 +93,9 @@ val LightClayPalette = ClayPalette(
     ink = InkText,
     inkMuted = InkTextMuted,
     green = LabGreen,
+    greenText = LabGreenText,
     stampRed = StampRed,
+    stampRedText = StampRedText,
     highlighter = HighlighterYellow,
     shadowColor = ClayShadowColor,
     outline = InkOutline,
@@ -103,7 +109,9 @@ val DarkClayPalette = ClayPalette(
     ink = TextNight,
     inkMuted = TextMutedNight,
     green = LabGreenLight,
+    greenText = LabGreenLight,
     stampRed = StampRed,
+    stampRedText = StampRedLight,
     highlighter = HighlighterYellow,
     shadowColor = Color(0xFF141210),
     outline = LineNight,

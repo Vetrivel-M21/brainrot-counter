@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -83,7 +84,7 @@ fun ClayBottomNavBar(
                 modifier = Modifier
                     .offset(x = indicatorOffset)
                     .width(tabWidth)
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
                     .padding(horizontal = 6.dp, vertical = 2.dp)
                     .clay(
                         elevation = 4.dp,
@@ -97,7 +98,7 @@ fun ClayBottomNavBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .heightIn(min = 56.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 tabs.forEach { tab ->
@@ -107,7 +108,7 @@ fun ClayBottomNavBar(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp)
+                            .heightIn(min = 56.dp)
                             .clickable(
                                 role = Role.Tab,
                                 indication = null,
@@ -132,9 +133,9 @@ fun ClayBottomNavBar(
 
                             Text(
                                 text = tab.label,
-                                fontFamily = FredokaFontFamily,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                fontSize = 12.sp,
+                                style = ClayTheme.typography.badgeLabel.copy(
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                                ),
                                 color = itemTint
                             )
                         }

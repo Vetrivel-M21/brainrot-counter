@@ -3,11 +3,12 @@ package com.brainrotcounter.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,27 +31,28 @@ class MainActivity : ComponentActivity() {
     private var isOverlayGranted by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         val app = application as BrainRotApplication
         val container = app.appContainer
 
         setContent {
             val scope = rememberCoroutineScope()
-            val onboardingDone by container.settingsStore.onboardingDoneFlow.collectAsState(initial = false)
+            val onboardingDone by container.settingsStore.onboardingDoneFlow.collectAsStateWithLifecycle(initialValue = false)
 
             val todayEntity by container.dailyCountRepository.getTodayCountFlow()
-                .collectAsState(initial = DailyCountEntity(date = DateUtils.getTodayDate(), count = 0))
+                .collectAsStateWithLifecycle(initialValue = DailyCountEntity(date = DateUtils.getTodayDate(), count = 0))
 
             val history by container.dailyCountRepository.getRecentHistory(30)
-                .collectAsState(initial = emptyList())
+                .collectAsStateWithLifecycle(initialValue = emptyList())
 
-            val currentSizeDp by container.settingsStore.overlaySizeDpFlow.collectAsState(initial = 48)
-            val currentOpacity by container.settingsStore.overlayOpacityFlow.collectAsState(initial = 0.85f)
-            val currentMode by container.settingsStore.detectionModeFlow.collectAsState(initial = DetectionMode.AUTO)
-            val isOverlayHidden by container.settingsStore.overlayHiddenFlow.collectAsState(initial = false)
-            val dailyLimit by container.settingsStore.dailyLimitFlow.collectAsState(initial = 100)
-            val isTrackingPaused by container.settingsStore.trackingPausedFlow.collectAsState(initial = false)
-            val activeDates by container.dailyCountRepository.getAllActiveDatesFlow().collectAsState(initial = emptyList())
+            val currentSizeDp by container.settingsStore.overlaySizeDpFlow.collectAsStateWithLifecycle(initialValue = 48)
+            val currentOpacity by container.settingsStore.overlayOpacityFlow.collectAsStateWithLifecycle(initialValue = 0.85f)
+            val currentMode by container.settingsStore.detectionModeFlow.collectAsStateWithLifecycle(initialValue = DetectionMode.AUTO)
+            val isOverlayHidden by container.settingsStore.overlayHiddenFlow.collectAsStateWithLifecycle(initialValue = false)
+            val dailyLimit by container.settingsStore.dailyLimitFlow.collectAsStateWithLifecycle(initialValue = 100)
+            val isTrackingPaused by container.settingsStore.trackingPausedFlow.collectAsStateWithLifecycle(initialValue = false)
+            val activeDates by container.dailyCountRepository.getAllActiveDatesFlow().collectAsStateWithLifecycle(initialValue = emptyList())
 
             // Record active day and evaluate achievements on app open
             LaunchedEffect(Unit) {

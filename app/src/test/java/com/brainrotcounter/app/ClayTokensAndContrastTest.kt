@@ -22,8 +22,11 @@ import com.brainrotcounter.app.ui.theme.InkOutline
 import com.brainrotcounter.app.ui.theme.InkText
 import com.brainrotcounter.app.ui.theme.InkTextMuted
 import com.brainrotcounter.app.ui.theme.LabGreen
+import com.brainrotcounter.app.ui.theme.LabGreenText
 import com.brainrotcounter.app.ui.theme.PaperBackground
 import com.brainrotcounter.app.ui.theme.StampRed
+import com.brainrotcounter.app.ui.theme.StampRedText
+import com.brainrotcounter.app.ui.theme.TextMutedNight
 import com.brainrotcounter.app.ui.theme.TextNight
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -129,6 +132,27 @@ class ClayTokensAndContrastTest {
 
         val greenNightOnCardRatio = contrastRatio(com.brainrotcounter.app.ui.theme.LabGreenLight, ClayCardNightPrimary)
         assertTrue("LabGreenLight on ClayCardNightPrimary ($greenNightOnCardRatio) must meet graphical/large AA (>= 3.0)", greenNightOnCardRatio >= 3.0)
+
+        val mutedNightOnBgRatio = contrastRatio(TextMutedNight, BackgroundNight)
+        assertTrue("TextMutedNight on BackgroundNight ($mutedNightOnBgRatio) must meet WCAG AA (>= 4.5)", mutedNightOnBgRatio >= 4.5)
+
+        val mutedNightOnCardRatio = contrastRatio(TextMutedNight, ClayCardNightPrimary)
+        assertTrue("TextMutedNight on ClayCardNightPrimary ($mutedNightOnCardRatio) must meet WCAG AA (>= 4.5)", mutedNightOnCardRatio >= 4.5)
+    }
+
+    @Test
+    fun `small green and red text tokens meet WCAG AA contrast on light surfaces`() {
+        val greenPaperRatio = contrastRatio(LabGreenText, PaperBackground)
+        assertTrue("LabGreenText on PaperBackground ($greenPaperRatio) must meet WCAG AA (>= 4.5)", greenPaperRatio >= 4.5)
+
+        val greenCardRatio = contrastRatio(LabGreenText, ClayCardPrimary)
+        assertTrue("LabGreenText on ClayCardPrimary ($greenCardRatio) must meet WCAG AA (>= 4.5)", greenCardRatio >= 4.5)
+
+        val redPaperRatio = contrastRatio(StampRedText, PaperBackground)
+        assertTrue("StampRedText on PaperBackground ($redPaperRatio) must meet WCAG AA (>= 4.5)", redPaperRatio >= 4.5)
+
+        val redCardRatio = contrastRatio(StampRedText, ClayCardPrimary)
+        assertTrue("StampRedText on ClayCardPrimary ($redCardRatio) must meet WCAG AA (>= 4.5)", redCardRatio >= 4.5)
     }
 
     @Test
@@ -147,5 +171,19 @@ class ClayTokensAndContrastTest {
 
         assertEquals(InkText, light.ink)
         assertEquals(TextNight, dark.ink)
+    }
+
+    @Test
+    fun `clay typography tokens are defined and respect typography floor`() {
+        val typography = com.brainrotcounter.app.ui.theme.ClayTypography()
+        assertTrue(typography.screenTitle.fontSize.value >= 24f)
+        assertTrue(typography.dossierTag.fontSize.value >= 12f)
+        assertTrue(typography.cardTitle.fontSize.value >= 16f)
+        assertTrue(typography.cardSubtitle.fontSize.value >= 12f)
+        assertTrue(typography.bodyLarge.fontSize.value >= 16f)
+        assertTrue(typography.bodyMedium.fontSize.value >= 15f)
+        assertTrue(typography.bodySmall.fontSize.value >= 12f)
+        assertTrue(typography.labelSmall.fontSize.value >= 12f)
+        assertTrue(typography.badgeLabel.fontSize.value >= 12f)
     }
 }

@@ -45,6 +45,11 @@ object ClayTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalClayPalette.current
+
+    val typography: ClayTypography
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalClayTypography.current
 }
 
 val MaterialTheme.clayPalette: ClayPalette
@@ -67,7 +72,8 @@ fun BrainRotTheme(
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     CompositionLocalProvider(
-        LocalClayPalette provides clayPalette
+        LocalClayPalette provides clayPalette,
+        LocalClayTypography provides ClayTypography()
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

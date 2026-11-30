@@ -21,8 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,9 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.brainrotcounter.app.ui.components.rememberClayHaptic
 import com.brainrotcounter.app.data.local.DailyCountEntity
 import com.brainrotcounter.app.data.local.HourlyCountEntity
 import com.brainrotcounter.app.data.local.SessionEntity
@@ -66,19 +69,20 @@ fun StatsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+    val triggerStampHaptic = rememberClayHaptic(medium = true)
 
     var selectedRangeDays by remember { mutableIntStateOf(7) }
     var hourlyCounts by remember { mutableStateOf<List<HourlyCountEntity>>(emptyList()) }
     var sessions by remember { mutableStateOf<List<SessionEntity>>(emptyList()) }
 
     val dailyCounts = remember(history) { history.associate { it.date to it.count } }
-    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsState(initial = emptyList())
+    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsStateWithLifecycle(initialValue = emptyList())
     val existingUnlocksMap = remember(existingUnlocks) { existingUnlocks.associateBy { it.id } }
 
-    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsState(initial = true)
-    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsState(initial = 0)
-    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsState(initial = false)
-    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsState(initial = 0L)
+    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsStateWithLifecycle(initialValue = true)
+    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsStateWithLifecycle(initialValue = 0)
+    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
+    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsStateWithLifecycle(initialValue = 0L)
 
     // Query hourly records and sessions for analytics
     LaunchedEffect(repository) {
@@ -150,17 +154,20 @@ fun StatsScreen(
             Column {
                 Text(
                     text = "LAB OBSERVATION ARCHIVE",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                    color = ClayTheme.colors.inkMuted,
-                    fontWeight = FontWeight.Bold
+                    style = ClayTheme.typography.dossierTag,
+                    color = ClayTheme.colors.inkMuted
                 )
                 Text(
                     text = "Analytics & Trends",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = ClayTheme.colors.ink
+                    style = ClayTheme.typography.screenTitle,
+                    color = ClayTheme.colors.ink,
+                    modifier = Modifier.semantics { heading() }
                 )
             }
-            Box(modifier = Modifier.clickable { onNavigateCollection() }) {
+            Box(modifier = Modifier.clickable {
+                triggerStampHaptic()
+                onNavigateCollection()
+            }) {
                 RubberStampBadge(rank = SpecimenRank.fromStreak(underLimitStreak), rotation = -3f)
             }
         }
@@ -184,7 +191,7 @@ fun StatsScreen(
             ) {
                 Text(
                     text = "REELS OBSERVED ($selectedRangeDays DAYS)",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.inkMuted
                 )
                 // Range Toggle Clay Chips
@@ -218,13 +225,13 @@ fun StatsScreen(
         ClayCard {
             Text(
                 text = "SCROLL ACTIVITY MATRIX (24H × 7D)",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Darker ink = heavier scroll volume. Pinpoints late-night habit zones.",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                style = ClayTheme.typography.cardSubtitle,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -276,14 +283,13 @@ fun StatsScreen(
                     Column {
                         Text(
                             text = "SPECIMEN COLLECTION",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                            color = ClayTheme.colors.inkMuted,
-                            fontWeight = FontWeight.Bold
+                            style = ClayTheme.typography.dossierTag,
+                            color = ClayTheme.colors.inkMuted
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Milestones ($unlockedCount / ${Achievement.entries.size})",
-                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                            style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = ClayTheme.colors.ink
                         )
                     }
@@ -294,7 +300,7 @@ fun StatsScreen(
                 ) {
                     Text(
                         text = "VIEW ALL →",
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                        style = ClayTheme.typography.badgeLabel,
                         color = ClayTheme.colors.ink
                     )
                 }
@@ -311,11 +317,11 @@ fun StatsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = "EXPORT ARCHIVE", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = ClayTheme.colors.inkMuted)
-                    Text(text = "Export observation log (CSV)", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = ClayTheme.colors.ink)
+                    Text(text = "EXPORT ARCHIVE", style = ClayTheme.typography.dossierTag, color = ClayTheme.colors.inkMuted)
+                    Text(text = "Export observation log (CSV)", style = ClayTheme.typography.titleMedium, color = ClayTheme.colors.ink)
                     Text(
                         text = "Clean CSV of daily counts and hourly buckets. Stays 100% on device.",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        style = ClayTheme.typography.cardSubtitle,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
@@ -324,7 +330,7 @@ fun StatsScreen(
                         exportArchiveCsv(context, history, hourlyCounts)
                     }
                 ) {
-                    Text(text = "EXPORT ↗", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = ClayTheme.colors.ink)
+                    Text(text = "EXPORT ↗", style = ClayTheme.typography.badgeLabel, color = ClayTheme.colors.ink)
                 }
             }
         }

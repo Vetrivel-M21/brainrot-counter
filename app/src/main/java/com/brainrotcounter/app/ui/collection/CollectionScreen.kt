@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,8 +27,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,6 +44,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -105,14 +109,14 @@ fun CollectionScreen(
     val dailyCounts = remember(history) { history.associate { it.date to it.count } }
     var hourlyCounts by remember { mutableStateOf<List<HourlyCountEntity>>(emptyList()) }
 
-    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsState(initial = emptyList())
+    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsStateWithLifecycle(initialValue = emptyList())
     val existingUnlocksMap = remember(existingUnlocks) { existingUnlocks.associateBy { it.id } }
 
-    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsState(initial = true)
-    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsState(initial = 0)
-    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsState(initial = false)
-    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsState(initial = 0L)
-    val reducedMotion by (settingsStore?.reducedMotionFlow ?: flowOf(false)).collectAsState(initial = false)
+    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsStateWithLifecycle(initialValue = true)
+    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsStateWithLifecycle(initialValue = 0)
+    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
+    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsStateWithLifecycle(initialValue = 0L)
+    val reducedMotion by (settingsStore?.reducedMotionFlow ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
 
     LaunchedEffect(repository) {
         if (repository != null) {
@@ -182,18 +186,14 @@ fun CollectionScreen(
             Column {
                 Text(
                     text = "SPECIMEN LOGBOOK",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.inkMuted
                 )
                 Text(
                     text = "Milestone Collection",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = ClayTheme.colors.ink
+                    style = ClayTheme.typography.screenTitle,
+                    color = ClayTheme.colors.ink,
+                    modifier = Modifier.semantics { heading() }
                 )
             }
         }
@@ -211,20 +211,19 @@ fun CollectionScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "CURRENT SPECIMEN RANK",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                        color = ClayTheme.colors.inkMuted,
-                        fontWeight = FontWeight.Bold
+                        style = ClayTheme.typography.dossierTag,
+                        color = ClayTheme.colors.inkMuted
                     )
                     Text(
                         text = currentRank.title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                        style = ClayTheme.typography.sectionHeader,
                         color = ClayTheme.colors.ink
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = nextGoalLine,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                        color = LabGreen
+                        style = ClayTheme.typography.cardSubtitle.copy(fontWeight = FontWeight.SemiBold),
+                        color = ClayTheme.colors.greenText
                     )
                 }
 
@@ -596,12 +595,16 @@ fun AchievementCollectionTile(
         "${achievement.title}, locked, ${progress.current} of ${progress.target}"
     }
 
+    val triggerStampHaptic = com.brainrotcounter.app.ui.components.rememberClayHaptic(medium = true)
     ClayCard(
         modifier = modifier
-            .height(140.dp)
+            .heightIn(min = 140.dp)
             .scale(stampScale.value)
             .semantics { contentDescription = talkBackDesc }
-            .clickable { onClick() },
+            .clickable {
+                triggerStampHaptic()
+                onClick()
+            },
         contentPadding = 12.dp
     ) {
         Column(
@@ -662,17 +665,20 @@ fun AchievementCollectionTile(
             // Title (>= 15sp)
             Text(
                 text = achievement.title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = if (isUnlocked) ClayTheme.colors.ink else ClayTheme.colors.inkMuted,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             // Status line (>= 12sp)
             if (isUnlocked) {
                 Text(
                     text = "Unlocked $unlockDateLabel",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                    color = LabGreen
+                    style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = ClayTheme.colors.greenText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             } else {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -682,12 +688,12 @@ fun AchievementCollectionTile(
                     ) {
                         Text(
                             text = "Locked",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                            style = ClayTheme.typography.labelSmall,
                             color = ClayTheme.colors.inkMuted
                         )
                         Text(
                             text = "${progress.current} / ${progress.target}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                            style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = ClayTheme.colors.inkMuted
                         )
                     }

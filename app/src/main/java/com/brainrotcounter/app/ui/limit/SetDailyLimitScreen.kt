@@ -8,6 +8,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,13 +26,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -96,6 +103,14 @@ fun SetDailyLimitContent(
     modifier: Modifier = Modifier
 ) {
     val brainState = remember(limit) { BrainState.fromCount(limit) }
+    val triggerStateHaptic = com.brainrotcounter.app.ui.components.rememberClayHaptic()
+    var previousBrainState by remember { mutableStateOf(brainState) }
+    LaunchedEffect(brainState) {
+        if (brainState != previousBrainState) {
+            previousBrainState = brainState
+            triggerStateHaptic()
+        }
+    }
 
     val totalSeconds = limit * 20
     val minutes = totalSeconds / 60
@@ -114,6 +129,7 @@ fun SetDailyLimitContent(
             .background(ClayTheme.colors.background)
             .statusBarsPadding()
             .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
@@ -125,18 +141,14 @@ fun SetDailyLimitContent(
         ) {
             Text(
                 text = "CALIBRATE DAILY CEILING",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Text(
                 text = "Set your daily limit",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                color = ClayTheme.colors.ink
+                style = ClayTheme.typography.screenTitle,
+                color = ClayTheme.colors.ink,
+                modifier = Modifier.semantics { heading() }
             )
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -151,6 +163,8 @@ fun SetDailyLimitContent(
                 BrainCharacter(
                     brainState = targetState,
                     detailLevel = BrainDetailLevel.HIGH,
+                    contentDescription = "Brain preview",
+                    stateDescription = "Brain: ${targetState.title.lowercase()}, at $limit reels",
                     modifier = Modifier.size(140.dp)
                 )
             }
@@ -158,9 +172,7 @@ fun SetDailyLimitContent(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "Your brain at $limit reels: ${brainState.title}",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.titleSmall,
                 color = ClayTheme.colors.ink,
                 textAlign = TextAlign.Center
             )
@@ -206,8 +218,7 @@ fun SetDailyLimitContent(
             // Helper Line: About {limit x 20 s} of scrolling (estimate)
             Text(
                 text = helperText,
-                fontFamily = WorkSansFontFamily,
-                fontSize = 12.sp,
+                style = ClayTheme.typography.labelSmall,
                 color = ClayTheme.colors.inkMuted,
                 textAlign = TextAlign.Center
             )
@@ -225,19 +236,17 @@ fun SetDailyLimitContent(
             ) {
                 Text(
                     text = "SET LIMIT",
-                    fontFamily = FredokaFontFamily,
-                    fontSize = 16.sp
+                    style = ClayTheme.typography.titleMedium
                 )
             }
 
             TextButton(
                 onClick = onSkip,
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier.heightIn(min = 34.dp)
             ) {
                 Text(
                     text = "Skip for now",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.cardSubtitle,
                     color = ClayTheme.colors.inkMuted
                 )
             }
@@ -277,9 +286,7 @@ fun RollingDigitsDisplay(
             ) { digitChar ->
                 Text(
                     text = digitChar.toString(),
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 32.sp,
+                    style = ClayTheme.typography.displayMedium,
                     color = ClayTheme.colors.ink
                 )
             }
@@ -287,10 +294,7 @@ fun RollingDigitsDisplay(
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = "reels / day",
-            fontFamily = WorkSansFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            letterSpacing = 0.5.sp,
+            style = ClayTheme.typography.dossierTag,
             color = ClayTheme.colors.inkMuted
         )
     }

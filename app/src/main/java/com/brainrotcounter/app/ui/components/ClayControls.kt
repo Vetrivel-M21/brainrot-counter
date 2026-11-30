@@ -6,19 +6,22 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -43,7 +46,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -90,27 +97,44 @@ fun ClaySwitch(
 
     val trackColor = if (checked) ClayTheme.colors.green.copy(alpha = 0.35f) else ClayTheme.colors.cardSecondary
     val thumbColor = if (checked) ClayTheme.colors.green else ClayTheme.colors.cardPrimary
+    val interactionSource = remember { MutableInteractionSource() }
+    val triggerHaptic = rememberClayHaptic()
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) 0.96f else 1.0f,
+        animationSpec = springFloat,
+        label = "switchPressScale"
+    )
 
     Box(
         modifier = modifier
-            .size(width = 54.dp, height = 32.dp)
-            .clay(
-                elevation = 2.dp,
-                color = trackColor,
-                cornerRadius = 16.dp,
-                isDebossed = true,
-                shadowColor = ClayTheme.colors.shadowColor
-            )
-            .clickable(
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .toggleable(
+                value = checked,
                 enabled = enabled,
                 role = Role.Switch,
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                onCheckedChange(!checked)
-            },
-        contentAlignment = Alignment.CenterStart
+                interactionSource = interactionSource,
+                onValueChange = {
+                    triggerHaptic()
+                    onCheckedChange(it)
+                }
+            ),
+        contentAlignment = Alignment.Center
     ) {
+        Box(
+            modifier = Modifier
+                .scale(pressScale)
+                .size(width = 54.dp, height = 32.dp)
+                .clay(
+                    elevation = 2.dp,
+                    color = trackColor,
+                    cornerRadius = 16.dp,
+                    isDebossed = true,
+                    shadowColor = ClayTheme.colors.shadowColor
+                ),
+            contentAlignment = Alignment.CenterStart
+        ) {
         // Pillow Thumb
         Box(
             modifier = Modifier
@@ -124,6 +148,7 @@ fun ClaySwitch(
                     shadowColor = ClayTheme.colors.shadowColor
                 )
         )
+        }
     }
 }
 
@@ -156,7 +181,21 @@ fun ClaySlider(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(36.dp)
+            .defaultMinSize(minHeight = 48.dp)
+            .semantics(mergeDescendants = true) {
+                progressBarRangeInfo = ProgressBarRangeInfo(value, valueRange)
+                if (enabled) {
+                    setProgress { targetValue ->
+                        val clamped = targetValue.coerceIn(valueRange.start, valueRange.endInclusive)
+                        if (clamped != value) {
+                            onValueChange(clamped)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                }
+            }
             .onSizeChanged { trackSize = it }
             .pointerInput(enabled, valueRange) {
                 if (!enabled) return@pointerInput
@@ -259,26 +298,39 @@ fun ClayCheckbox(
         animationSpec = springFloat,
         label = "checkboxProgress"
     )
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) 0.92f else 1.0f,
+        animationSpec = springFloat,
+        label = "checkboxPressScale"
+    )
 
     Box(
         modifier = modifier
-            .size(24.dp)
-            .clay(
-                elevation = if (checked) 2.dp else 3.dp,
-                color = if (checked) ClayTheme.colors.green else ClayTheme.colors.cardSecondary,
-                cornerRadius = 8.dp,
-                shadowColor = ClayTheme.colors.shadowColor
-            )
-            .clickable(
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .toggleable(
+                value = checked,
                 enabled = enabled,
                 role = Role.Checkbox,
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                onCheckedChange(!checked)
-            },
+                interactionSource = interactionSource,
+                onValueChange = onCheckedChange
+            ),
         contentAlignment = Alignment.Center
     ) {
+        Box(
+            modifier = Modifier
+                .scale(pressScale)
+                .size(24.dp)
+                .clay(
+                    elevation = if (checked) 2.dp else 3.dp,
+                    color = if (checked) ClayTheme.colors.green else ClayTheme.colors.cardSecondary,
+                    cornerRadius = 8.dp,
+                    shadowColor = ClayTheme.colors.shadowColor
+                ),
+            contentAlignment = Alignment.Center
+        ) {
         if (checkProgress > 0.05f) {
             val checkColor = if (ClayTheme.colors.isDark) ClayTheme.colors.cardPrimary else PaperBackground
             Canvas(modifier = Modifier.size(16.dp)) {
@@ -308,6 +360,7 @@ fun ClayCheckbox(
                 )
             }
         }
+        }
     }
 }
 
@@ -329,38 +382,52 @@ fun ClayRadioButton(
         animationSpec = springFloat,
         label = "radioDotScale"
     )
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) 0.92f else 1.0f,
+        animationSpec = springFloat,
+        label = "radioPressScale"
+    )
 
     Box(
         modifier = modifier
-            .size(24.dp)
-            .clay(
-                elevation = 3.dp,
-                color = ClayTheme.colors.cardSecondary,
-                cornerRadius = 12.dp,
-                shadowColor = ClayTheme.colors.shadowColor
-            )
-            .clickable(
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .selectable(
+                selected = selected,
                 enabled = enabled,
                 role = Role.RadioButton,
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                onClick()
-            },
+                interactionSource = interactionSource,
+                onClick = onClick
+            ),
         contentAlignment = Alignment.Center
     ) {
-        if (dotScale > 0.05f) {
-            Box(
-                modifier = Modifier
-                    .scale(dotScale)
-                    .size(12.dp)
-                    .clay(
-                        elevation = 2.dp,
-                        color = ClayTheme.colors.green,
-                        cornerRadius = 6.dp,
-                        shadowColor = ClayTheme.colors.shadowColor
-                    )
-            )
+        Box(
+            modifier = Modifier
+                .scale(pressScale)
+                .size(24.dp)
+                .clay(
+                    elevation = 3.dp,
+                    color = ClayTheme.colors.cardSecondary,
+                    cornerRadius = 12.dp,
+                    shadowColor = ClayTheme.colors.shadowColor
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (dotScale > 0.05f) {
+                Box(
+                    modifier = Modifier
+                        .scale(dotScale)
+                        .size(12.dp)
+                        .clay(
+                            elevation = 2.dp,
+                            color = ClayTheme.colors.green,
+                            cornerRadius = 6.dp,
+                            shadowColor = ClayTheme.colors.shadowColor
+                        )
+                )
+            }
         }
     }
 }

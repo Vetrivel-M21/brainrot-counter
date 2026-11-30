@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.theme.ClayTheme
@@ -42,7 +43,7 @@ fun SpecimenCard(
     backgroundColor: Color = ClayTheme.colors.cardPrimary,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(modifier = modifier) {
+    Box(modifier = modifier.semantics(mergeDescendants = true) {}) {
         // Hard offset shadow (no blur, tactile paper feel)
         Box(
             modifier = Modifier

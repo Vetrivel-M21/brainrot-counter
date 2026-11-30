@@ -20,7 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.components.CategoryIconType
@@ -71,31 +74,25 @@ fun WatchInsteadScreen(
         item {
             Text(
                 text = "ANTIDOTE PRESCRIPTIONS",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Text(
                 text = "Watch Instead",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
-                color = ClayTheme.colors.ink
+                style = ClayTheme.typography.screenTitle,
+                color = ClayTheme.colors.ink,
+                modifier = Modifier.semantics { heading() }
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Swap fragmented 15-second clips for engaging, long-form content on YouTube.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                style = ClayTheme.typography.bodySmall,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(6.dp))
         }
 
-        items(sortedCategories) { category ->
+        items(sortedCategories, key = { it.rxCode }) { category ->
             PrescriptionSlipClayCard(
                 category = category,
                 onClick = {
@@ -136,25 +133,25 @@ private fun PrescriptionSlipClayCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = category.title,
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
-                    color = ClayTheme.colors.ink
+                    style = ClayTheme.typography.cardTitle,
+                    color = ClayTheme.colors.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = category.subtitle,
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 13.sp,
-                    color = ClayTheme.colors.inkMuted
+                    style = ClayTheme.typography.cardSubtitle,
+                    color = ClayTheme.colors.inkMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
             Text(
                 text = "DISPENSE ↗",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                color = LabGreen
+                style = ClayTheme.typography.badgeLabel,
+                color = ClayTheme.colors.greenText
             )
         }
     }
