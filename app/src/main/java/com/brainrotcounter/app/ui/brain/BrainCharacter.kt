@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.brainrotcounter.app.domain.BrainState
 
 /**
@@ -34,6 +37,8 @@ fun BrainCharacter(
     modifier: Modifier = Modifier,
     detailLevel: BrainDetailLevel = BrainDetailLevel.HIGH,
     isNightTheme: Boolean = isSystemInDarkTheme(),
+    contentDescription: String? = null,
+    stateDescription: String? = null,
     onTap: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -73,13 +78,28 @@ fun BrainCharacter(
     }
 
     Box(
-        modifier = modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null
-        ) {
-            lastTapTimeMs = System.currentTimeMillis()
-            onTap?.invoke()
-        }
+        modifier = modifier
+            .then(
+                if (contentDescription != null || stateDescription != null) {
+                    Modifier.semantics {
+                        if (contentDescription != null) {
+                            this.contentDescription = contentDescription
+                        }
+                        if (stateDescription != null) {
+                            this.stateDescription = stateDescription
+                        }
+                    }
+                } else {
+                    Modifier
+                }
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
+                lastTapTimeMs = System.currentTimeMillis()
+                onTap?.invoke()
+            }
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawIntoCanvas { canvas ->

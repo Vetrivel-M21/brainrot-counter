@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -212,7 +214,8 @@ private fun WelcomePage(
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
                 color = ClayTheme.colors.ink,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
             )
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -220,6 +223,8 @@ private fun WelcomePage(
             BrainCharacter(
                 brainState = BrainState.FRESH,
                 detailLevel = BrainDetailLevel.HIGH,
+                contentDescription = "Fresh brain mascot",
+                stateDescription = "Brain: fresh",
                 modifier = Modifier.size(160.dp)
             )
 

@@ -19,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.brainrotcounter.app.ui.components.SpecimenCard
 import com.brainrotcounter.app.ui.theme.InkLight
@@ -40,7 +42,12 @@ fun BatteryGuideScreen() {
             .padding(16.dp)
     ) {
         Text(text = "OEM BACKGROUND RETENTION", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.inkMuted)
-        Text(text = "Battery & Autostart Guide", style = MaterialTheme.typography.headlineLarge, color = ClayTheme.colors.ink)
+        Text(
+            text = "Battery & Autostart Guide",
+            style = MaterialTheme.typography.headlineLarge,
+            color = ClayTheme.colors.ink,
+            modifier = Modifier.semantics { heading() }
+        )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = "Certain manufacturers aggressively kill background accessibility services to conserve battery. Follow your device instructions below to ensure reliable counting.",

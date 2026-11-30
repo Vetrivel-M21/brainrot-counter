@@ -30,6 +30,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -136,7 +138,8 @@ fun SetDailyLimitContent(
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
-                color = ClayTheme.colors.ink
+                color = ClayTheme.colors.ink,
+                modifier = Modifier.semantics { heading() }
             )
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -151,6 +154,8 @@ fun SetDailyLimitContent(
                 BrainCharacter(
                     brainState = targetState,
                     detailLevel = BrainDetailLevel.HIGH,
+                    contentDescription = "Brain preview",
+                    stateDescription = "Brain: ${targetState.title.lowercase()}, at $limit reels",
                     modifier = Modifier.size(140.dp)
                 )
             }
