@@ -88,17 +88,12 @@ fun SettingsScreen(
     ) {
         Text(
             text = "EQUIPMENT & CONTROLS",
-            fontFamily = WorkSansFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            letterSpacing = 1.sp,
+            style = ClayTheme.typography.dossierTag,
             color = ClayTheme.colors.inkMuted
         )
         Text(
             text = "Settings",
-            fontFamily = FredokaFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 26.sp,
+            style = ClayTheme.typography.screenTitle,
             color = ClayTheme.colors.ink,
             modifier = Modifier.semantics { heading() }
         )
@@ -108,10 +103,7 @@ fun SettingsScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "BANKING & PAYMENT SAFETY (UPI / GPAY)",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -123,16 +115,13 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Pause Tracking",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 17.sp,
+                        style = ClayTheme.typography.cardTitle,
                         color = ClayTheme.colors.ink
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "Removes floating overlay and halts event processing so Google Pay, PhonePe, and banking apps proceed with zero conflict.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
@@ -145,8 +134,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Quick Access: Add the 'BrainRot Tracking' Quick Settings tile in your Android notification shade to pause/resume with one tap before paying.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 12.sp,
+                style = ClayTheme.typography.labelSmall,
                 color = ClayTheme.colors.inkMuted
             )
         }
@@ -157,10 +145,7 @@ fun SettingsScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "FLOATING PILL CONFIGURATION",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -174,15 +159,12 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Hide Floating Pill",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        style = ClayTheme.typography.titleMedium,
                         color = ClayTheme.colors.ink
                     )
                     Text(
                         text = "Counting continues quietly in the background.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 12.sp,
+                        style = ClayTheme.typography.labelSmall,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
@@ -198,9 +180,7 @@ fun SettingsScreen(
             // Size Tactile Clay Slider (40dp to 96dp)
             Text(
                 text = "Pill Size: ${currentSizeDp}dp",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = ClayTheme.colors.ink
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -215,9 +195,7 @@ fun SettingsScreen(
             // Opacity Tactile Clay Slider (20% to 100%)
             Text(
                 text = "Pill Opacity: ${(currentOpacity * 100).toInt()}%",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = ClayTheme.colors.ink
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -236,8 +214,7 @@ fun SettingsScreen(
             ) {
                 Text(
                     text = "RESET PILL POSITION TO TOP",
-                    fontFamily = FredokaFontFamily,
-                    fontSize = 14.sp
+                    style = ClayTheme.typography.titleSmall
                 )
             }
         }
@@ -248,10 +225,7 @@ fun SettingsScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "DETECTION MODE",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -275,8 +249,7 @@ fun SettingsScreen(
                             DetectionMode.SCROLL_ONLY -> "Scroll Only (Physical Swipes)"
                             DetectionMode.TIME_ONLY -> "Time Only (1 reel per 20 seconds)"
                         },
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 14.sp,
+                        style = ClayTheme.typography.bodySmall,
                         color = if (currentMode == mode) LabGreen else ClayTheme.colors.ink
                     )
                 }
@@ -289,25 +262,19 @@ fun SettingsScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "DIAGNOSTIC CALIBRATION",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
             Column {
                 Text(
                     text = "Reels not counting? Fix it",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 17.sp,
+                    style = ClayTheme.typography.cardTitle,
                     color = ClayTheme.colors.ink
                 )
                 Text(
                     text = "Guided 5-swipe test to verify detection layer and active method.",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.cardSubtitle,
                     color = ClayTheme.colors.inkMuted
                 )
             }
@@ -318,8 +285,7 @@ fun SettingsScreen(
             ) {
                 Text(
                     text = "RUN CALIBRATION TEST →",
-                    fontFamily = FredokaFontFamily,
-                    fontSize = 14.sp
+                    style = ClayTheme.typography.titleSmall
                 )
             }
         }
@@ -340,24 +306,18 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = "OEM BATTERY & AUTOSTART GUIDE",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = LabGreen
                     )
                     Text(
                         text = "Prevent background termination on Samsung, Xiaomi, etc.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
                 Text(
                     text = "OPEN →",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.badgeLabel,
                     color = LabGreen
                 )
             }
@@ -379,24 +339,18 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "SPECIMEN COLLECTION",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = LabGreen
                     )
                     Text(
                         text = "Inspect earned milestone stamps and laboratory protocols.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
                 Text(
                     text = "VIEW →",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.badgeLabel,
                     color = LabGreen
                 )
             }
@@ -418,24 +372,18 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "PERMISSION HELP",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = LabGreen
                     )
                     Text(
                         text = "Animated interactive setup guides for Accessibility, Overlay, Battery, and Restricted settings.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
                 Text(
                     text = "GUIDE →",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.badgeLabel,
                     color = LabGreen
                 )
             }
@@ -447,17 +395,13 @@ fun SettingsScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "DAILY REEL CEILING",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Current limit: $dailyLimit reels per day. Tap below to adjust your daily ceiling with the rotary dial.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 13.sp,
+                style = ClayTheme.typography.cardSubtitle,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -467,8 +411,7 @@ fun SettingsScreen(
             ) {
                 Text(
                     text = "CHANGE DAILY LIMIT →",
-                    fontFamily = FredokaFontFamily,
-                    fontSize = 14.sp
+                    style = ClayTheme.typography.titleSmall
                 )
             }
         }
@@ -486,14 +429,12 @@ fun SettingsScreen(
             ) {
                 Text(
                     text = "About & Licenses",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 15.sp,
+                    style = ClayTheme.typography.bodyMedium,
                     color = ClayTheme.colors.ink
                 )
                 Text(
                     text = "v1.0.0 →",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.cardSubtitle,
                     color = ClayTheme.colors.inkMuted
                 )
             }
@@ -507,15 +448,12 @@ fun SettingsScreen(
             ) {
                 Text(
                     text = "Privacy Policy",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 15.sp,
+                    style = ClayTheme.typography.bodyMedium,
                     color = ClayTheme.colors.ink
                 )
                 Text(
                     text = "Offline Only ↗",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = LabGreen
                 )
             }
@@ -526,17 +464,13 @@ fun SettingsScreen(
             ClayCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "DIAGNOSTIC EVIDENCE LAB (DEBUG)",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = StampRed
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Capture real-device node trees (depth ≤ 8) and record 10-swipe event streams to verify Instagram view IDs and indices without reading text.",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 13.sp,
+                    style = ClayTheme.typography.cardSubtitle,
                     color = ClayTheme.colors.inkMuted
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -546,8 +480,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         text = "OPEN EVIDENCE CAPTURE TOOL →",
-                        fontFamily = FredokaFontFamily,
-                        fontSize = 14.sp
+                        style = ClayTheme.typography.titleSmall
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -557,8 +490,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         text = "PREVIEW BRAIN CHARACTERS (ALL SIZES) →",
-                        fontFamily = FredokaFontFamily,
-                        fontSize = 14.sp
+                        style = ClayTheme.typography.titleSmall
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -568,8 +500,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         text = "PREVIEW COLLECTION TILES (ALL STATES) →",
-                        fontFamily = FredokaFontFamily,
-                        fontSize = 14.sp
+                        style = ClayTheme.typography.titleSmall
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -579,8 +510,7 @@ fun SettingsScreen(
                 ) {
                     Text(
                         text = "PREVIEW PERMISSION GUIDES (MOCK PHONE) →",
-                        fontFamily = FredokaFontFamily,
-                        fontSize = 14.sp
+                        style = ClayTheme.typography.titleSmall
                     )
                 }
             }
@@ -595,8 +525,7 @@ fun SettingsScreen(
         ) {
             Text(
                 text = "DELETE ALL MY DATA",
-                fontFamily = FredokaFontFamily,
-                fontSize = 16.sp
+                style = ClayTheme.typography.titleMedium
             )
         }
 
@@ -625,9 +554,7 @@ fun SettingsScreen(
         ) {
             Text(
                 text = "This will permanently delete all daily counts, streaks, and reset your preferences. This action cannot be undone.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                style = ClayTheme.typography.bodySmall,
                 color = ClayTheme.colors.ink
             )
         }

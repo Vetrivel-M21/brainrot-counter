@@ -1,6 +1,7 @@
 package com.brainrotcounter.app.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -124,3 +125,91 @@ val MarginNoteStyle = TextStyle(
     lineHeight = 24.sp,
     letterSpacing = 0.5.sp
 )
+
+/**
+ * Clay Lab Design System Typography Tokens.
+ * Eliminates inline magic fontSize values and ensures consistent typography across screens.
+ */
+data class ClayTypography(
+    val displayLarge: TextStyle = Typography.displayLarge,
+    val displayMedium: TextStyle = Typography.displayMedium,
+    val screenTitle: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 34.sp
+    ),
+    val headlineLarge: TextStyle = Typography.headlineLarge,
+    val headlineMedium: TextStyle = Typography.headlineMedium,
+    val sectionHeader: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 28.sp
+    ),
+    val sectionTitle: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 26.sp
+    ),
+    val cardTitle: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 24.sp
+    ),
+    val cardSubtitle: TextStyle = TextStyle(
+        fontFamily = WorkSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    ),
+    val titleLarge: TextStyle = Typography.titleLarge,
+    val titleMedium: TextStyle = Typography.titleMedium,
+    val titleSmall: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    val bodyLarge: TextStyle = Typography.bodyLarge,
+    val bodyMedium: TextStyle = Typography.bodyMedium,
+    val bodySmall: TextStyle = TextStyle(
+        fontFamily = WorkSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    val caption: TextStyle = TextStyle(
+        fontFamily = WorkSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    ),
+    val labelLarge: TextStyle = Typography.labelLarge,
+    val labelMedium: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    ),
+    val labelSmall: TextStyle = Typography.labelSmall,
+    val dossierTag: TextStyle = TextStyle(
+        fontFamily = WorkSansFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 1.sp
+    ),
+    val badgeLabel: TextStyle = TextStyle(
+        fontFamily = FredokaFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp
+    ),
+    val marginNote: TextStyle = MarginNoteStyle
+)
+
+val LocalClayTypography = staticCompositionLocalOf { ClayTypography() }

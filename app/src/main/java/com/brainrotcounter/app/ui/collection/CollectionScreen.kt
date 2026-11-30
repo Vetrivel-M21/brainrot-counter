@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +45,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -183,17 +186,12 @@ fun CollectionScreen(
             Column {
                 Text(
                     text = "SPECIMEN LOGBOOK",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.inkMuted
                 )
                 Text(
                     text = "Milestone Collection",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
+                    style = ClayTheme.typography.screenTitle,
                     color = ClayTheme.colors.ink,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -213,19 +211,18 @@ fun CollectionScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "CURRENT SPECIMEN RANK",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                        color = ClayTheme.colors.inkMuted,
-                        fontWeight = FontWeight.Bold
+                        style = ClayTheme.typography.dossierTag,
+                        color = ClayTheme.colors.inkMuted
                     )
                     Text(
                         text = currentRank.title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                        style = ClayTheme.typography.sectionHeader,
                         color = ClayTheme.colors.ink
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = nextGoalLine,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                        style = ClayTheme.typography.cardSubtitle.copy(fontWeight = FontWeight.SemiBold),
                         color = LabGreen
                     )
                 }
@@ -600,7 +597,7 @@ fun AchievementCollectionTile(
 
     ClayCard(
         modifier = modifier
-            .height(140.dp)
+            .heightIn(min = 140.dp)
             .scale(stampScale.value)
             .semantics { contentDescription = talkBackDesc }
             .clickable { onClick() },
@@ -664,17 +661,20 @@ fun AchievementCollectionTile(
             // Title (>= 15sp)
             Text(
                 text = achievement.title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = if (isUnlocked) ClayTheme.colors.ink else ClayTheme.colors.inkMuted,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             // Status line (>= 12sp)
             if (isUnlocked) {
                 Text(
                     text = "Unlocked $unlockDateLabel",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                    color = LabGreen
+                    style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = LabGreen,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             } else {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -684,12 +684,12 @@ fun AchievementCollectionTile(
                     ) {
                         Text(
                             text = "Locked",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                            style = ClayTheme.typography.labelSmall,
                             color = ClayTheme.colors.inkMuted
                         )
                         Text(
                             text = "${progress.current} / ${progress.target}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                            style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = ClayTheme.colors.inkMuted
                         )
                     }

@@ -152,13 +152,12 @@ fun StatsScreen(
             Column {
                 Text(
                     text = "LAB OBSERVATION ARCHIVE",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                    color = ClayTheme.colors.inkMuted,
-                    fontWeight = FontWeight.Bold
+                    style = ClayTheme.typography.dossierTag,
+                    color = ClayTheme.colors.inkMuted
                 )
                 Text(
                     text = "Analytics & Trends",
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = ClayTheme.typography.screenTitle,
                     color = ClayTheme.colors.ink,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -187,7 +186,7 @@ fun StatsScreen(
             ) {
                 Text(
                     text = "REELS OBSERVED ($selectedRangeDays DAYS)",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.inkMuted
                 )
                 // Range Toggle Clay Chips
@@ -221,13 +220,13 @@ fun StatsScreen(
         ClayCard {
             Text(
                 text = "SCROLL ACTIVITY MATRIX (24H × 7D)",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Darker ink = heavier scroll volume. Pinpoints late-night habit zones.",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                style = ClayTheme.typography.cardSubtitle,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -279,14 +278,13 @@ fun StatsScreen(
                     Column {
                         Text(
                             text = "SPECIMEN COLLECTION",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                            color = ClayTheme.colors.inkMuted,
-                            fontWeight = FontWeight.Bold
+                            style = ClayTheme.typography.dossierTag,
+                            color = ClayTheme.colors.inkMuted
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Milestones ($unlockedCount / ${Achievement.entries.size})",
-                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                            style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = ClayTheme.colors.ink
                         )
                     }
@@ -297,7 +295,7 @@ fun StatsScreen(
                 ) {
                     Text(
                         text = "VIEW ALL →",
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                        style = ClayTheme.typography.badgeLabel,
                         color = ClayTheme.colors.ink
                     )
                 }
@@ -314,11 +312,11 @@ fun StatsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = "EXPORT ARCHIVE", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = ClayTheme.colors.inkMuted)
-                    Text(text = "Export observation log (CSV)", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = ClayTheme.colors.ink)
+                    Text(text = "EXPORT ARCHIVE", style = ClayTheme.typography.dossierTag, color = ClayTheme.colors.inkMuted)
+                    Text(text = "Export observation log (CSV)", style = ClayTheme.typography.titleMedium, color = ClayTheme.colors.ink)
                     Text(
                         text = "Clean CSV of daily counts and hourly buckets. Stays 100% on device.",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        style = ClayTheme.typography.cardSubtitle,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
@@ -327,7 +325,7 @@ fun StatsScreen(
                         exportArchiveCsv(context, history, hourlyCounts)
                     }
                 ) {
-                    Text(text = "EXPORT ↗", style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = ClayTheme.colors.ink)
+                    Text(text = "EXPORT ↗", style = ClayTheme.typography.badgeLabel, color = ClayTheme.colors.ink)
                 }
             }
         }

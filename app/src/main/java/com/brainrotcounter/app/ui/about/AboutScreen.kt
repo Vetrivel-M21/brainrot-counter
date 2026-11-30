@@ -42,17 +42,12 @@ fun AboutScreen() {
     ) {
         Text(
             text = "SPECIMEN REGISTRY",
-            fontFamily = WorkSansFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            letterSpacing = 1.sp,
+            style = ClayTheme.typography.dossierTag,
             color = ClayTheme.colors.inkMuted
         )
         Text(
             text = "About BrainRot Counter",
-            fontFamily = FredokaFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 26.sp,
+            style = ClayTheme.typography.screenTitle,
             color = ClayTheme.colors.ink,
             modifier = Modifier.semantics { heading() }
         )
@@ -67,23 +62,19 @@ fun AboutScreen() {
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Not affiliated with Instagram or Meta.",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
+                style = ClayTheme.typography.sectionTitle,
                 color = ClayTheme.colors.ink
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Built for fun and awareness. Not a clinical or diagnostic medical tool.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Version: 1.0.0 (Clay Lab Edition)",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 12.sp,
+                style = ClayTheme.typography.labelSmall,
                 color = ClayTheme.colors.inkMuted
             )
         }
@@ -93,18 +84,13 @@ fun AboutScreen() {
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "STRICT ZERO-NETWORK GUARANTEE",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "BrainRot Counter does not declare android.permission.INTERNET in its manifest. It cannot send or receive any data over the internet. All reels counts stay strictly on your local device.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 14.sp,
-                lineHeight = 21.sp,
+                style = ClayTheme.typography.bodySmall,
                 color = ClayTheme.colors.ink
             )
         }
@@ -114,10 +100,7 @@ fun AboutScreen() {
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "OPEN SOURCE LICENSES",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -127,9 +110,7 @@ fun AboutScreen() {
                         "• Work Sans Font (Wei Huang, OFL 1.1)\n" +
                         "• Caveat Font (Pablo Impallari, OFL 1.1)\n" +
                         "• Jetpack Compose & AndroidX - Apache License 2.0",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 13.sp,
-                lineHeight = 20.sp,
+                style = ClayTheme.typography.caption,
                 color = ClayTheme.colors.ink
             )
         }

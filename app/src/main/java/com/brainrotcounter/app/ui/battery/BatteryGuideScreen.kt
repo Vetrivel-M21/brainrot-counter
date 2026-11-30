@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,7 +62,7 @@ fun BatteryGuideScreen() {
             onClick = { PermissionChecker.openBatterySettings(context) },
             colors = ButtonDefaults.buttonColors(containerColor = LabGreen),
             shape = RoundedCornerShape(4.dp),
-            modifier = Modifier.fillMaxWidth().height(48.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Text(text = "OPEN BATTERY OPTIMIZATION SETTINGS", style = MaterialTheme.typography.labelSmall, color = PaperLight)
         }

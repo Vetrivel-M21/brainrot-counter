@@ -190,6 +190,7 @@ private fun WelcomePage(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
@@ -201,18 +202,13 @@ private fun WelcomePage(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "LABORATORY SPECIMEN LOG",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = LabGreen
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "BrainRot Counter",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
+                style = ClayTheme.typography.screenTitle.copy(fontSize = 28.sp),
                 color = ClayTheme.colors.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() }
@@ -233,8 +229,7 @@ private fun WelcomePage(
             ClayCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "Short videos are built to keep you scrolling. BrainRot Counter keeps a small brain companion on top of your reels so you can see your daily count.",
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 15.sp,
+                    style = ClayTheme.typography.bodyMedium,
                     lineHeight = 22.sp,
                     color = ClayTheme.colors.ink
                 )
@@ -251,8 +246,7 @@ private fun WelcomePage(
         ) {
             Text(
                 text = "GET STARTED →",
-                fontFamily = FredokaFontFamily,
-                fontSize = 16.sp
+                style = ClayTheme.typography.titleMedium
             )
         }
     }
@@ -271,23 +265,19 @@ fun ProminentDisclosurePage(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = "PROMINENT DISCLOSURE",
-            fontFamily = WorkSansFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            letterSpacing = 1.sp,
+            style = ClayTheme.typography.dossierTag,
             color = ClayTheme.colors.inkMuted
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Accessibility Permission",
-            fontFamily = FredokaFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
+            style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
             color = ClayTheme.colors.ink
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -299,17 +289,14 @@ fun ProminentDisclosurePage(
         ) {
             Text(
                 text = "BrainRot Counter uses the Android Accessibility Service solely to detect when you scroll through short-video reels in Instagram so it can count them.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 15.sp,
+                style = ClayTheme.typography.bodyMedium,
                 lineHeight = 23.sp,
                 color = ClayTheme.colors.ink
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "It does NOT read, store, or share your messages, captions, comments, passwords, or personal content. All counts remain strictly on your phone.",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                 lineHeight = 20.sp,
                 color = ClayTheme.colors.ink
             )
@@ -325,8 +312,7 @@ fun ProminentDisclosurePage(
         ) {
             Text(
                 text = "AGREE & ENABLE",
-                fontFamily = FredokaFontFamily,
-                fontSize = 16.sp
+                style = ClayTheme.typography.titleMedium
             )
         }
 
@@ -338,8 +324,7 @@ fun ProminentDisclosurePage(
         ) {
             Text(
                 text = "DECLINE (KEEP TRACKING OFF)",
-                fontFamily = FredokaFontFamily,
-                fontSize = 15.sp
+                style = ClayTheme.typography.titleMedium
             )
         }
     }
@@ -402,18 +387,13 @@ private fun PermissionSetupPage(
         if (showRestrictedSettingsGuide) {
             Text(
                 text = "RESTRICTED SETTINGS",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = palette.green
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Allow Restricted Settings",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
                 color = palette.ink
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -427,30 +407,25 @@ private fun PermissionSetupPage(
                 style = ClayButtonStyle.PRIMARY,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "OPEN APP INFO", fontFamily = FredokaFontFamily, fontSize = 16.sp)
+                Text(text = "OPEN APP INFO", style = ClayTheme.typography.titleMedium)
             }
             Spacer(modifier = Modifier.height(8.dp))
             ClaySecondaryButton(
                 onClick = { showRestrictedSettingsGuide = false },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "BACK TO ACCESSIBILITY SETUP", fontFamily = FredokaFontFamily, fontSize = 14.sp)
+                Text(text = "BACK TO ACCESSIBILITY SETUP", style = ClayTheme.typography.titleSmall)
             }
         } else if (showBatteryGuide) {
             Text(
                 text = "BACKGROUND BATTERY USAGE",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = palette.green
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Unrestricted Battery",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
                 color = palette.ink
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -464,30 +439,25 @@ private fun PermissionSetupPage(
                 style = ClayButtonStyle.PRIMARY,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "BATTERY SETTINGS", fontFamily = FredokaFontFamily, fontSize = 16.sp)
+                Text(text = "BATTERY SETTINGS", style = ClayTheme.typography.titleMedium)
             }
             Spacer(modifier = Modifier.height(8.dp))
             ClaySecondaryButton(
                 onClick = { showBatteryGuide = false },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "BACK TO SETUP", fontFamily = FredokaFontFamily, fontSize = 14.sp)
+                Text(text = "BACK TO SETUP", style = ClayTheme.typography.titleSmall)
             }
         } else if (accessibilityStatus != ServiceStatus.RUNNING) {
             Text(
                 text = "ACCESSIBILITY SERVICE",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = palette.green
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Enable Reel Counter",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
+                style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
                 color = palette.ink
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -501,16 +471,13 @@ private fun PermissionSetupPage(
                 ) {
                     Text(
                         text = "Not on yet. Show the steps again?",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = palette.ink
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Android requires turning BrainRot Counter ON under Installed apps in Accessibility settings.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = palette.inkMuted
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -522,7 +489,7 @@ private fun PermissionSetupPage(
                             onClick = { hasAttemptedOpenAccessibility = false },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(text = "REPLAY STEPS", fontFamily = FredokaFontFamily, fontSize = 13.sp)
+                            Text(text = "REPLAY STEPS", style = ClayTheme.typography.badgeLabel)
                         }
                         ClayButton(
                             onClick = {
@@ -531,7 +498,7 @@ private fun PermissionSetupPage(
                             style = ClayButtonStyle.PRIMARY,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(text = "OPEN SETTINGS", fontFamily = FredokaFontFamily, fontSize = 13.sp)
+                            Text(text = "OPEN SETTINGS", style = ClayTheme.typography.badgeLabel)
                         }
                     }
                 }
@@ -545,16 +512,13 @@ private fun PermissionSetupPage(
                 ) {
                     Text(
                         text = "Service Paused by Android",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = palette.ink
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "BrainRot Counter is switched ON, but Android background optimization paused its process. Toggle the switch OFF and back ON in Settings, then check battery usage.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = palette.inkMuted
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -569,13 +533,13 @@ private fun PermissionSetupPage(
                             style = ClayButtonStyle.PRIMARY,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(text = "TOGGLE OFF/ON", fontFamily = FredokaFontFamily, fontSize = 13.sp)
+                            Text(text = "TOGGLE OFF/ON", style = ClayTheme.typography.badgeLabel)
                         }
                         ClaySecondaryButton(
                             onClick = { showBatteryGuide = true },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(text = "BATTERY GUIDE", fontFamily = FredokaFontFamily, fontSize = 13.sp)
+                            Text(text = "BATTERY GUIDE", style = ClayTheme.typography.badgeLabel)
                         }
                     }
                 }
@@ -600,24 +564,19 @@ private fun PermissionSetupPage(
             ) {
                 Text(
                     text = "DEVICE NAVIGATION PATH:",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = palette.green
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = oemPath,
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
+                    style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = palette.ink
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.oem_wording_disclaimer),
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 12.sp,
+                    style = ClayTheme.typography.labelSmall,
                     color = palette.inkMuted
                 )
             }
@@ -638,23 +597,18 @@ private fun PermissionSetupPage(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "SIDELOADED INSTALL NOTICE",
-                                fontFamily = WorkSansFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
+                                style = ClayTheme.typography.dossierTag,
                                 color = StampRed
                             )
                             Text(
                                 text = "If accessibility switch is greyed out, tap three dots (⋮) in App Info > Allow restricted settings.",
-                                fontFamily = WorkSansFontFamily,
-                                fontSize = 12.sp,
+                                style = ClayTheme.typography.labelSmall,
                                 color = palette.inkMuted
                             )
                         }
                         Text(
                             text = "STEPS →",
-                            fontFamily = FredokaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
+                            style = ClayTheme.typography.badgeLabel,
                             color = palette.green
                         )
                     }
@@ -671,7 +625,7 @@ private fun PermissionSetupPage(
                 style = ClayButtonStyle.PRIMARY,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "OPEN SETTINGS", fontFamily = FredokaFontFamily, fontSize = 16.sp)
+                Text(text = "OPEN SETTINGS", style = ClayTheme.typography.titleMedium)
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -680,7 +634,7 @@ private fun PermissionSetupPage(
                 onClick = { onComplete(false) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = stringResource(R.string.not_now), fontFamily = FredokaFontFamily, fontSize = 14.sp)
+                Text(text = stringResource(R.string.not_now), style = ClayTheme.typography.titleSmall)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -689,16 +643,13 @@ private fun PermissionSetupPage(
             ClayCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "BANKING & PAYMENT SAFETY",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = palette.green
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.payment_app_warning),
-                    fontFamily = WorkSansFontFamily,
-                    fontSize = 12.sp,
+                    style = ClayTheme.typography.labelSmall,
                     color = palette.inkMuted
                 )
             }
@@ -707,10 +658,7 @@ private fun PermissionSetupPage(
             if (!overlayGranted) {
                 Text(
                     text = "DISPLAY PERMISSION",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = palette.green
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -721,9 +669,7 @@ private fun PermissionSetupPage(
                 ) {
                     Text(
                         text = "Floating Brain Pill",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp,
+                        style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
                         color = palette.ink
                     )
                     StampBadge(text = "TRACKING ACTIVE", color = palette.green)
@@ -742,8 +688,7 @@ private fun PermissionSetupPage(
                 ClayCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "To display the floating brain hospital-tag companion pill on top of reels, Android requires 'Display over other apps'.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 13.sp,
+                        style = ClayTheme.typography.cardSubtitle,
                         color = palette.inkMuted
                     )
                 }
@@ -765,23 +710,18 @@ private fun PermissionSetupPage(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "BATTERY OPTIMIZATION TIP",
-                                fontFamily = WorkSansFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
+                                style = ClayTheme.typography.dossierTag,
                                 color = palette.green
                             )
                             Text(
                                 text = "Choose 'Unrestricted' battery usage in App Info to keep the companion alive.",
-                                fontFamily = WorkSansFontFamily,
-                                fontSize = 12.sp,
+                                style = ClayTheme.typography.labelSmall,
                                 color = palette.inkMuted
                             )
                         }
                         Text(
                             text = "GUIDE →",
-                            fontFamily = FredokaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
+                            style = ClayTheme.typography.badgeLabel,
                             color = palette.green
                         )
                     }
@@ -794,7 +734,7 @@ private fun PermissionSetupPage(
                     style = ClayButtonStyle.PRIMARY,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(text = "GRANT OVERLAY PERMISSION", fontFamily = FredokaFontFamily, fontSize = 16.sp)
+                    Text(text = "GRANT OVERLAY PERMISSION", style = ClayTheme.typography.titleMedium)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -803,7 +743,7 @@ private fun PermissionSetupPage(
                     onClick = { onComplete(true) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(text = stringResource(R.string.not_now), fontFamily = FredokaFontFamily, fontSize = 14.sp)
+                    Text(text = stringResource(R.string.not_now), style = ClayTheme.typography.titleSmall)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -812,16 +752,13 @@ private fun PermissionSetupPage(
                 ClayCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "BANKING & PAYMENT SAFETY",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = palette.green
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = stringResource(R.string.payment_app_warning),
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 12.sp,
+                        style = ClayTheme.typography.labelSmall,
                         color = palette.inkMuted
                     )
                 }
@@ -836,9 +773,7 @@ private fun PermissionSetupPage(
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Laboratory Companion Active",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp,
+                        style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
                         color = palette.ink,
                         textAlign = TextAlign.Center
                     )
@@ -846,8 +781,7 @@ private fun PermissionSetupPage(
                     ClayCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "Accessibility detection and floating companion overlay are fully active and verified on this device. You are ready to start observing reels.",
-                            fontFamily = WorkSansFontFamily,
-                            fontSize = 14.sp,
+                            style = ClayTheme.typography.bodySmall,
                             lineHeight = 20.sp,
                             color = palette.inkMuted,
                             textAlign = TextAlign.Center
@@ -859,7 +793,7 @@ private fun PermissionSetupPage(
                         style = ClayButtonStyle.PRIMARY,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = "START OBSERVATION", fontFamily = FredokaFontFamily, fontSize = 16.sp)
+                        Text(text = "START OBSERVATION", style = ClayTheme.typography.titleMedium)
                     }
                 }
             }

@@ -148,4 +148,18 @@ class ClayTokensAndContrastTest {
         assertEquals(InkText, light.ink)
         assertEquals(TextNight, dark.ink)
     }
+
+    @Test
+    fun `clay typography tokens are defined and respect typography floor`() {
+        val typography = com.brainrotcounter.app.ui.theme.ClayTypography()
+        assertTrue(typography.screenTitle.fontSize.value >= 24f)
+        assertTrue(typography.dossierTag.fontSize.value >= 12f)
+        assertTrue(typography.cardTitle.fontSize.value >= 16f)
+        assertTrue(typography.cardSubtitle.fontSize.value >= 12f)
+        assertTrue(typography.bodyLarge.fontSize.value >= 16f)
+        assertTrue(typography.bodyMedium.fontSize.value >= 15f)
+        assertTrue(typography.bodySmall.fontSize.value >= 12f)
+        assertTrue(typography.labelSmall.fontSize.value >= 12f)
+        assertTrue(typography.badgeLabel.fontSize.value >= 12f)
+    }
 }

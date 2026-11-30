@@ -144,17 +144,12 @@ fun HomeScreen(
             Column {
                 Text(
                     text = "SPECIMEN DOSSIER",
-                    fontFamily = WorkSansFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.sp,
+                    style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.inkMuted
                 )
                 Text(
                     text = "Daily Observation",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 26.sp,
+                    style = ClayTheme.typography.screenTitle,
                     color = ClayTheme.colors.ink,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -254,9 +249,7 @@ fun HomeScreen(
         ) {
             Text(
                 text = "$todayCount / $dailyLimit today",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
+                style = ClayTheme.typography.cardTitle,
                 color = when {
                     todayCount > dailyLimit -> StampRed
                     todayCount >= (dailyLimit * 0.8f) -> if (ClayTheme.colors.isDark) ClayTired else TextTiredLight
@@ -266,9 +259,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = "(Adjust Goal)",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = LabGreen
             )
         }
@@ -316,8 +307,7 @@ fun HomeScreen(
                                 ServiceStatus.ENABLED_NOT_CONNECTED -> "Service stopped by system. Tap to view restart guide."
                                 ServiceStatus.OFF -> "Turn on tracking later. Tap to view step-by-step guide."
                             },
-                            fontFamily = WorkSansFontFamily,
-                            fontSize = 13.sp,
+                            style = ClayTheme.typography.cardSubtitle,
                             color = ClayTheme.colors.inkMuted
                         )
                     }
@@ -334,8 +324,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = "GUIDE →",
-                            fontFamily = FredokaFontFamily,
-                            fontSize = 12.sp
+                            style = ClayTheme.typography.badgeLabel
                         )
                     }
                 }
@@ -358,18 +347,13 @@ fun HomeScreen(
                 Column {
                     Text(
                         text = "REELS OBSERVED TODAY",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = ClayTheme.colors.inkMuted
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "$todayCount",
-                            fontFamily = FredokaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 42.sp,
+                            style = ClayTheme.typography.displayLarge.copy(fontSize = 42.sp),
                             color = ClayTheme.colors.ink
                         )
                         if (isEstimated) {
@@ -381,17 +365,12 @@ fun HomeScreen(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "CONDITION",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = ClayTheme.colors.inkMuted
                     )
                     Text(
                         text = brainState.title,
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 20.sp,
+                        style = ClayTheme.typography.sectionHeader,
                         color = ClayTheme.colors.ink
                     )
                 }
@@ -412,8 +391,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = "\"${brainState.message}\"",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall,
                 color = ClayTheme.colors.inkMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
@@ -426,10 +404,7 @@ fun HomeScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "DISCIPLINE & STREAK PATTERNS",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -441,30 +416,24 @@ fun HomeScreen(
                 Column {
                     Text(
                         text = "DAYS UNDER LIMIT",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 12.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = ClayTheme.colors.inkMuted
                     )
                     Text(
                         text = "$daysUnderThisWeek / $totalRecordedThisWeek days",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
+                        style = ClayTheme.typography.sectionTitle,
                         color = LabGreen
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "REEL-FREE EVENINGS",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 12.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = ClayTheme.colors.inkMuted
                     )
                     Text(
                         text = "$reelFreeEvenings / 7 nights",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
+                        style = ClayTheme.typography.sectionTitle,
                         color = ClayTheme.colors.ink
                     )
                 }
@@ -476,8 +445,7 @@ fun HomeScreen(
                     "Specimen had a heavy day. Fresh sample starts tomorrow."
                 else
                     "Consistent focus. Specimen stability nominal.",
-                fontFamily = WorkSansFontFamily,
-                fontSize = 13.sp,
+                style = ClayTheme.typography.cardSubtitle,
                 color = ClayTheme.colors.inkMuted
             )
         }
@@ -494,18 +462,13 @@ fun HomeScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "TRACKING & PAYMENT SAFETY",
-                        fontFamily = WorkSansFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp,
+                        style = ClayTheme.typography.dossierTag,
                         color = ClayTheme.colors.inkMuted
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (isTrackingPaused) "Tracking Paused" else "Active Monitoring",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        style = ClayTheme.typography.titleMedium,
                         color = if (isTrackingPaused) StampRed else LabGreen
                     )
                     Spacer(modifier = Modifier.height(2.dp))
@@ -514,8 +477,7 @@ fun HomeScreen(
                             "Overlay removed from screen. Banking & UPI apps (GPay, PhonePe) can run cleanly."
                         else
                             "Pause if banking or UPI apps block payments while Accessibility is active.",
-                        fontFamily = WorkSansFontFamily,
-                        fontSize = 12.sp,
+                        style = ClayTheme.typography.labelSmall,
                         color = ClayTheme.colors.inkMuted
                     )
                 }
@@ -535,10 +497,7 @@ fun HomeScreen(
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "SYSTEM OBSERVATION STATUS",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
+                style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -658,9 +617,7 @@ private fun AccessibilityStatusRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Accessibility Tracker",
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = ClayTheme.colors.ink
             )
         }
@@ -668,14 +625,12 @@ private fun AccessibilityStatusRow(
             ClaySecondaryButton(
                 onClick = onEnable
             ) {
-                Text(text = actionText, fontSize = 12.sp)
+                Text(text = actionText, style = ClayTheme.typography.badgeLabel)
             }
         } else {
             Text(
                 text = statusText,
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                style = ClayTheme.typography.badgeLabel,
                 color = dotColor
             )
         }
@@ -702,9 +657,7 @@ private fun PermissionRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = label,
-                fontFamily = WorkSansFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = ClayTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = ClayTheme.colors.ink
             )
         }
@@ -712,14 +665,12 @@ private fun PermissionRow(
             ClaySecondaryButton(
                 onClick = onEnable
             ) {
-                Text(text = "ENABLE", fontSize = 12.sp)
+                Text(text = "ENABLE", style = ClayTheme.typography.badgeLabel)
             }
         } else {
             Text(
                 text = "ACTIVE",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                style = ClayTheme.typography.badgeLabel,
                 color = LabGreen
             )
         }
