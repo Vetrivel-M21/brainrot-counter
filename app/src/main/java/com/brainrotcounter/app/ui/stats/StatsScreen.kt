@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.brainrotcounter.app.ui.components.rememberClayHaptic
 import com.brainrotcounter.app.data.local.DailyCountEntity
 import com.brainrotcounter.app.data.local.HourlyCountEntity
 import com.brainrotcounter.app.data.local.SessionEntity
@@ -68,6 +69,7 @@ fun StatsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+    val triggerStampHaptic = rememberClayHaptic(medium = true)
 
     var selectedRangeDays by remember { mutableIntStateOf(7) }
     var hourlyCounts by remember { mutableStateOf<List<HourlyCountEntity>>(emptyList()) }
@@ -162,7 +164,10 @@ fun StatsScreen(
                     modifier = Modifier.semantics { heading() }
                 )
             }
-            Box(modifier = Modifier.clickable { onNavigateCollection() }) {
+            Box(modifier = Modifier.clickable {
+                triggerStampHaptic()
+                onNavigateCollection()
+            }) {
                 RubberStampBadge(rank = SpecimenRank.fromStreak(underLimitStreak), rotation = -3f)
             }
         }

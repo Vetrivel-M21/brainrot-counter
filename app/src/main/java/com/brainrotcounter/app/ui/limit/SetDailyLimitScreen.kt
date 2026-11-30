@@ -26,8 +26,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -101,6 +103,14 @@ fun SetDailyLimitContent(
     modifier: Modifier = Modifier
 ) {
     val brainState = remember(limit) { BrainState.fromCount(limit) }
+    val triggerStateHaptic = com.brainrotcounter.app.ui.components.rememberClayHaptic()
+    var previousBrainState by remember { mutableStateOf(brainState) }
+    LaunchedEffect(brainState) {
+        if (brainState != previousBrainState) {
+            previousBrainState = brainState
+            triggerStateHaptic()
+        }
+    }
 
     val totalSeconds = limit * 20
     val minutes = totalSeconds / 60

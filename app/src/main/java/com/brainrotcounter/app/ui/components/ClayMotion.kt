@@ -8,7 +8,9 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 
 /**
  * System-wide animation reduction check.
@@ -71,6 +73,45 @@ fun <T> rememberFastClaySpring(
                 dampingRatio = dampingRatio,
                 stiffness = stiffness
             )
+        }
+    }
+}
+
+/**
+ * Checks whether system touch/haptic feedback is enabled.
+ * Skips haptics when the user has disabled touch feedback in Android Settings.
+ */
+@Composable
+fun rememberHapticFeedbackEnabled(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        try {
+            @Suppress("DEPRECATION")
+            Settings.System.getInt(
+                context.contentResolver,
+                Settings.System.HAPTIC_FEEDBACK_ENABLED,
+                1
+            ) != 0
+        } catch (_: Exception) {
+            true
+        }
+    }
+}
+
+/**
+ * Returns a safe haptic trigger (light or medium) that respects system touch feedback settings.
+ */
+@Composable
+fun rememberClayHaptic(medium: Boolean = false): () -> Unit {
+    val haptic = LocalHapticFeedback.current
+    val enabled = rememberHapticFeedbackEnabled()
+    return remember(haptic, enabled, medium) {
+        {
+            if (enabled) {
+                haptic.performHapticFeedback(
+                    if (medium) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove
+                )
+            }
         }
     }
 }

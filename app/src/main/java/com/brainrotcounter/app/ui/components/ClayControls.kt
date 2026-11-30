@@ -98,6 +98,7 @@ fun ClaySwitch(
     val trackColor = if (checked) ClayTheme.colors.green.copy(alpha = 0.35f) else ClayTheme.colors.cardSecondary
     val thumbColor = if (checked) ClayTheme.colors.green else ClayTheme.colors.cardPrimary
     val interactionSource = remember { MutableInteractionSource() }
+    val triggerHaptic = rememberClayHaptic()
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed && enabled) 0.96f else 1.0f,
@@ -114,7 +115,10 @@ fun ClaySwitch(
                 role = Role.Switch,
                 indication = null,
                 interactionSource = interactionSource,
-                onValueChange = onCheckedChange
+                onValueChange = {
+                    triggerHaptic()
+                    onCheckedChange(it)
+                }
             ),
         contentAlignment = Alignment.Center
     ) {

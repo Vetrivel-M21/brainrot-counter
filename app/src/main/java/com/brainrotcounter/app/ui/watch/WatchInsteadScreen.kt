@@ -151,7 +151,7 @@ private fun PrescriptionSlipClayCard(
             Text(
                 text = "DISPENSE ↗",
                 style = ClayTheme.typography.badgeLabel,
-                color = LabGreen
+                color = ClayTheme.colors.greenText
             )
         }
     }

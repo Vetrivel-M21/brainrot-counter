@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,6 +73,14 @@ fun ClayDial(
     size: Dp = 200.dp
 ) {
     val springFloat = rememberClaySpring<Float>(dampingRatio = 0.65f)
+    val triggerSnapHaptic = rememberClayHaptic()
+    var lastHapticValue by remember { mutableIntStateOf(value) }
+    LaunchedEffect(value) {
+        if (value != lastHapticValue) {
+            lastHapticValue = value
+            triggerSnapHaptic()
+        }
+    }
     val normalized = ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
     val animatedNormalized by animateFloatAsState(
         targetValue = normalized,

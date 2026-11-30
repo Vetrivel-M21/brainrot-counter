@@ -307,7 +307,7 @@ fun SettingsScreen(
                     Text(
                         text = "OEM BATTERY & AUTOSTART GUIDE",
                         style = ClayTheme.typography.dossierTag,
-                        color = LabGreen
+                        color = ClayTheme.colors.greenText
                     )
                     Text(
                         text = "Prevent background termination on Samsung, Xiaomi, etc.",
@@ -318,7 +318,7 @@ fun SettingsScreen(
                 Text(
                     text = "OPEN →",
                     style = ClayTheme.typography.badgeLabel,
-                    color = LabGreen
+                    color = ClayTheme.colors.greenText
                 )
             }
         }
@@ -340,7 +340,7 @@ fun SettingsScreen(
                     Text(
                         text = "SPECIMEN COLLECTION",
                         style = ClayTheme.typography.dossierTag,
-                        color = LabGreen
+                        color = ClayTheme.colors.greenText
                     )
                     Text(
                         text = "Inspect earned milestone stamps and laboratory protocols.",
@@ -351,7 +351,7 @@ fun SettingsScreen(
                 Text(
                     text = "VIEW →",
                     style = ClayTheme.typography.badgeLabel,
-                    color = LabGreen
+                    color = ClayTheme.colors.greenText
                 )
             }
         }
@@ -373,7 +373,7 @@ fun SettingsScreen(
                     Text(
                         text = "PERMISSION HELP",
                         style = ClayTheme.typography.dossierTag,
-                        color = LabGreen
+                        color = ClayTheme.colors.greenText
                     )
                     Text(
                         text = "Animated interactive setup guides for Accessibility, Overlay, Battery, and Restricted settings.",
@@ -384,7 +384,7 @@ fun SettingsScreen(
                 Text(
                     text = "GUIDE →",
                     style = ClayTheme.typography.badgeLabel,
-                    color = LabGreen
+                    color = ClayTheme.colors.greenText
                 )
             }
         }
@@ -454,7 +454,7 @@ fun SettingsScreen(
                 Text(
                     text = "Offline Only ↗",
                     style = ClayTheme.typography.dossierTag,
-                    color = LabGreen
+                    color = ClayTheme.colors.greenText
                 )
             }
         }
@@ -465,7 +465,7 @@ fun SettingsScreen(
                 Text(
                     text = "DIAGNOSTIC EVIDENCE LAB (DEBUG)",
                     style = ClayTheme.typography.dossierTag,
-                    color = StampRed
+                    color = ClayTheme.colors.stampRedText
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(

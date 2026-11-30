@@ -223,7 +223,7 @@ fun CollectionScreen(
                     Text(
                         text = nextGoalLine,
                         style = ClayTheme.typography.cardSubtitle.copy(fontWeight = FontWeight.SemiBold),
-                        color = LabGreen
+                        color = ClayTheme.colors.greenText
                     )
                 }
 
@@ -595,12 +595,16 @@ fun AchievementCollectionTile(
         "${achievement.title}, locked, ${progress.current} of ${progress.target}"
     }
 
+    val triggerStampHaptic = com.brainrotcounter.app.ui.components.rememberClayHaptic(medium = true)
     ClayCard(
         modifier = modifier
             .heightIn(min = 140.dp)
             .scale(stampScale.value)
             .semantics { contentDescription = talkBackDesc }
-            .clickable { onClick() },
+            .clickable {
+                triggerStampHaptic()
+                onClick()
+            },
         contentPadding = 12.dp
     ) {
         Column(
@@ -672,7 +676,7 @@ fun AchievementCollectionTile(
                 Text(
                     text = "Unlocked $unlockDateLabel",
                     style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = LabGreen,
+                    color = ClayTheme.colors.greenText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -103,6 +104,15 @@ fun HomeScreen(
     val brainState = BrainState.fromCount(todayCount)
     val healthPercent = HealthCalculator.calculateHealth(todayCount)
     val scrollState = rememberScrollState()
+    val triggerStampHaptic = com.brainrotcounter.app.ui.components.rememberClayHaptic(medium = true)
+    val triggerStateHaptic = com.brainrotcounter.app.ui.components.rememberClayHaptic(medium = false)
+    var previousBrainState by remember { mutableStateOf(brainState) }
+    LaunchedEffect(brainState) {
+        if (brainState != previousBrainState) {
+            previousBrainState = brainState
+            triggerStateHaptic()
+        }
+    }
     var showLimitDialog by remember { mutableStateOf(false) }
     var showPermissionHelp by remember { mutableStateOf(false) }
     var permissionHelpInitialType by remember { mutableStateOf(com.brainrotcounter.app.ui.components.PermissionGuideType.ACCESSIBILITY) }
@@ -157,7 +167,10 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable { onNavigateCollection() }
+                    .clickable {
+                        triggerStampHaptic()
+                        onNavigateCollection()
+                    }
             ) {
                 RubberStampBadge(rank = currentRank, rotation = -3f)
             }
@@ -260,7 +273,7 @@ fun HomeScreen(
             Text(
                 text = "(Adjust Goal)",
                 style = ClayTheme.typography.dossierTag,
-                color = LabGreen
+                color = ClayTheme.colors.greenText
             )
         }
 
@@ -469,7 +482,7 @@ fun HomeScreen(
                     Text(
                         text = if (isTrackingPaused) "Tracking Paused" else "Active Monitoring",
                         style = ClayTheme.typography.titleMedium,
-                        color = if (isTrackingPaused) StampRed else LabGreen
+                        color = if (isTrackingPaused) ClayTheme.colors.stampRedText else ClayTheme.colors.greenText
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -671,7 +684,7 @@ private fun PermissionRow(
             Text(
                 text = "ACTIVE",
                 style = ClayTheme.typography.badgeLabel,
-                color = LabGreen
+                color = ClayTheme.colors.greenText
             )
         }
     }
