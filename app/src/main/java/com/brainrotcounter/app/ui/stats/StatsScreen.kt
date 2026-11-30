@@ -49,10 +49,6 @@ import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.ClayChip
 import com.brainrotcounter.app.ui.components.ClaySecondaryButton
 import com.brainrotcounter.app.ui.components.RubberStampBadge
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
 import com.brainrotcounter.app.ui.theme.clay
 import com.brainrotcounter.app.util.DateUtils
 import kotlinx.coroutines.flow.flowOf
@@ -272,12 +268,17 @@ fun StatsScreen(
                             .size(52.dp)
                             .clay(
                                 elevation = 4.dp,
-                                color = LabGreen.copy(alpha = 0.16f),
-                                cornerRadius = 14.dp
+                                color = ClayTheme.colors.primary.copy(alpha = 0.16f),
+                                cornerRadius = 14.dp,
+                                isDark = ClayTheme.colors.isDark,
+                                hairlineColor = ClayTheme.colors.hairline,
+                                clayEdgeColor = ClayTheme.colors.clayEdge,
+                                cardSecondaryColor = ClayTheme.colors.cardSecondary,
+                                shadowColor = ClayTheme.colors.shadowColor
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        AchievementInkIcon(iconKey = "lab_veteran", tint = LabGreen, size = 26.dp)
+                        AchievementInkIcon(iconKey = "lab_veteran", tint = ClayTheme.colors.primary, size = 26.dp)
                     }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {

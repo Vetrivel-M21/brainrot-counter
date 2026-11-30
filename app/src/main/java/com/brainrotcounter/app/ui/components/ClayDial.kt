@@ -42,14 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
-import com.brainrotcounter.app.ui.theme.ClayShadowColor
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkOutline
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 import kotlin.math.PI
@@ -172,9 +165,9 @@ fun ClayDial(
                 style = Stroke(width = trackStroke * 0.35f, cap = StrokeCap.Round)
             )
 
-            // Active fill arc (Lab Green)
+            // Active fill arc (Primary)
             drawArc(
-                color = palette.green,
+                color = palette.primary,
                 startAngle = -90f,
                 sweepAngle = animatedNormalized * 360f,
                 useCenter = false,
@@ -248,9 +241,13 @@ fun ClayDial(
                 .size(size * 0.54f)
                 .clay(
                     elevation = 6.dp,
-                    color = ClayTheme.colors.cardPrimary,
+                    color = palette.cardPrimary,
                     cornerRadius = (size * 0.54f / 2),
-                    shadowColor = ClayTheme.colors.shadowColor
+                    shadowColor = palette.shadowColor,
+                    isDark = palette.isDark,
+                    hairlineColor = palette.hairline,
+                    clayEdgeColor = palette.clayEdge,
+                    cardSecondaryColor = palette.cardSecondary
                 ),
             contentAlignment = Alignment.Center
         ) {

@@ -25,8 +25,6 @@ import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.InkClockIcon
 import com.brainrotcounter.app.ui.components.InkLightningIcon
 import com.brainrotcounter.app.ui.components.InkTargetIcon
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
 
 /**
  * Three Local Deterministic Insight Cards.

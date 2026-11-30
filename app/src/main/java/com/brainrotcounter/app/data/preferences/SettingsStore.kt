@@ -24,7 +24,7 @@ class SettingsStore(private val context: Context) {
     private val keyOverlayPosY = intPreferencesKey("overlay_pos_y")
     private val keyOverlayHidden = booleanPreferencesKey("overlay_hidden")
     private val keyOnboardingDone = booleanPreferencesKey("onboarding_done")
-    private val keyThemeMode = stringPreferencesKey("theme_mode") // SYSTEM, LIGHT, NIGHT
+    private val keyThemeMode = stringPreferencesKey("theme_mode") // LIGHT, NIGHT (legacy SYSTEM -> LIGHT)
     private val keyDailyLimit = intPreferencesKey("daily_limit")
     private val keyLearnedIds = stringSetPreferencesKey("learned_view_ids")
     private val keySelfLearningEnabled = booleanPreferencesKey("self_learning_enabled")
@@ -48,7 +48,12 @@ class SettingsStore(private val context: Context) {
     val overlayPosYFlow: Flow<Int> = context.dataStore.data.map { it[keyOverlayPosY] ?: -1 }
     val overlayHiddenFlow: Flow<Boolean> = context.dataStore.data.map { it[keyOverlayHidden] ?: false }
     val onboardingDoneFlow: Flow<Boolean> = context.dataStore.data.map { it[keyOnboardingDone] ?: false }
-    val themeModeFlow: Flow<String> = context.dataStore.data.map { it[keyThemeMode] ?: "SYSTEM" }
+    val themeModeFlow: Flow<String> = context.dataStore.data.map { prefs ->
+        when (prefs[keyThemeMode]) {
+            "NIGHT" -> "NIGHT"
+            else -> "LIGHT"
+        }
+    }
     val dailyLimitFlow: Flow<Int> = context.dataStore.data.map { (it[keyDailyLimit] ?: 100).coerceIn(20, 500) }
     val learnedIdsFlow: Flow<Set<String>> = context.dataStore.data.map { it[keyLearnedIds] ?: emptySet() }
     val selfLearningEnabledFlow: Flow<Boolean> = context.dataStore.data.map { it[keySelfLearningEnabled] ?: false }

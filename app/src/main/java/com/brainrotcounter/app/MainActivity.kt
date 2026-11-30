@@ -20,6 +20,7 @@ import com.brainrotcounter.app.domain.DetectionMode
 import com.brainrotcounter.app.ui.navigation.MainAppShell
 import com.brainrotcounter.app.ui.onboarding.OnboardingScreen
 import com.brainrotcounter.app.ui.theme.BrainRotTheme
+import com.brainrotcounter.app.ui.theme.isNightThemeMode
 import com.brainrotcounter.app.util.DateUtils
 import com.brainrotcounter.app.util.PermissionChecker
 import com.brainrotcounter.app.util.ServiceStatus
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
             val isOverlayHidden by container.settingsStore.overlayHiddenFlow.collectAsStateWithLifecycle(initialValue = false)
             val dailyLimit by container.settingsStore.dailyLimitFlow.collectAsStateWithLifecycle(initialValue = 100)
             val isTrackingPaused by container.settingsStore.trackingPausedFlow.collectAsStateWithLifecycle(initialValue = false)
+            val themeMode by container.settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = "LIGHT")
             val activeDates by container.dailyCountRepository.getAllActiveDatesFlow().collectAsStateWithLifecycle(initialValue = emptyList())
 
             // Record active day and evaluate achievements on app open
@@ -65,7 +67,7 @@ class MainActivity : ComponentActivity() {
                 container.reelCounter.detectionMode = currentMode
             }
 
-            BrainRotTheme {
+            BrainRotTheme(darkTheme = isNightThemeMode(themeMode)) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     if (!onboardingDone) {
                         OnboardingScreen(

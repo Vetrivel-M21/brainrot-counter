@@ -11,6 +11,7 @@ import android.view.View
 import android.view.WindowManager
 import com.brainrotcounter.app.data.preferences.SettingsStore
 import com.brainrotcounter.app.domain.BrainState
+import com.brainrotcounter.app.ui.theme.isNightThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -53,15 +54,18 @@ class OverlayManager(
             val savedY = settingsStore.overlayPosYFlow.first()
             val savedSize = settingsStore.overlaySizeDpFlow.first()
             val savedOpacity = settingsStore.overlayOpacityFlow.first()
+            val savedNightMode = isNightThemeMode(settingsStore.themeModeFlow.first())
 
             synchronized(this@OverlayManager) {
                 if (overlayView == null) {
                     overlayView = OverlayView(context).apply {
                         setBrainSize(savedSize)
                         setOverlayOpacity(savedOpacity)
+                        setNightMode(savedNightMode)
                         updateCount(initialCount, initialBrainState)
                     }
                 } else {
+                    overlayView?.setNightMode(savedNightMode)
                     overlayView?.updateCount(initialCount, initialBrainState)
                     overlayView?.resumeAnimation()
                 }
@@ -96,6 +100,12 @@ class OverlayManager(
                     try {
                         windowManager.addView(overlayView, layoutParams)
                         isOverlayAttached = true
+                        settingsJob?.cancel()
+                        settingsJob = scope.launch {
+                            settingsStore.themeModeFlow.collect { mode ->
+                                overlayView?.setNightMode(isNightThemeMode(mode))
+                            }
+                        }
                     } catch (_: Exception) {
                         isOverlayAttached = false
                     }

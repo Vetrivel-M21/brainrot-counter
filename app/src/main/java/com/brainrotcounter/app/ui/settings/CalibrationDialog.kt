@@ -39,12 +39,8 @@ import com.brainrotcounter.app.ui.components.ClayDialog
 import com.brainrotcounter.app.ui.components.ClayProgressBar
 import com.brainrotcounter.app.ui.components.ClaySecondaryButton
 import com.brainrotcounter.app.ui.components.StampBadge
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.StampRed
+import com.brainrotcounter.app.ui.theme.FredokaFontFamily
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 
 /**
@@ -99,11 +95,11 @@ fun CalibrationDialog(
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     letterSpacing = 1.sp,
-                    color = StampRed
+                    color = ClayTheme.colors.primaryText
                 )
                 StampBadge(
                     text = if (isComplete) "VERIFIED" else if (isCalibrating) "TESTING" else "IDLE",
-                    color = if (isComplete) LabGreen else if (isCalibrating) StampRed else ClayTheme.colors.inkMuted
+                    color = if (isComplete) ClayTheme.colors.successText else if (isCalibrating) ClayTheme.colors.accentText else ClayTheme.colors.inkMuted
                 )
             }
 
@@ -150,7 +146,7 @@ fun CalibrationDialog(
                     fontFamily = FredokaFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
-                    color = if (counterState.activeMethod == CountingMethod.TIME_ESTIMATE) StampRed else LabGreen
+                    color = if (counterState.activeMethod == CountingMethod.TIME_ESTIMATE) ClayTheme.colors.dangerText else ClayTheme.colors.successText
                 )
             }
 
@@ -181,7 +177,7 @@ fun CalibrationDialog(
             // Progress Bar
             ClayProgressBar(
                 progress = (currentSwipes / 5f).coerceIn(0f, 1f),
-                fillColor = if (isComplete) LabGreen else StampRed,
+                fillColor = if (isComplete) ClayTheme.colors.success else ClayTheme.colors.primary,
                 height = 12.dp
             )
 
@@ -198,7 +194,7 @@ fun CalibrationDialog(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = LabGreen,
+                            tint = ClayTheme.colors.success,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -208,7 +204,7 @@ fun CalibrationDialog(
                                 fontFamily = WorkSansFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
-                                color = LabGreen
+                                color = ClayTheme.colors.successText
                             )
                             Text(
                                 text = "Reels counting verified with 5 successful swipes via ${counterState.activeMethod.displayName}.",
@@ -229,7 +225,7 @@ fun CalibrationDialog(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
-                            tint = StampRed,
+                            tint = ClayTheme.colors.danger,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))

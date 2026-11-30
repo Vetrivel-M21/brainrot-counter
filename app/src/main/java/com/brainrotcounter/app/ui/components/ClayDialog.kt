@@ -24,13 +24,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
 import com.brainrotcounter.app.ui.theme.ClayCardRadius
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
 import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 
@@ -51,6 +47,7 @@ fun ClayDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
+        val palette = ClayTheme.colors
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -58,7 +55,11 @@ fun ClayDialog(
                     elevation = 10.dp,
                     color = backgroundColor,
                     cornerRadius = ClayCardRadius,
-                    shadowColor = ClayTheme.colors.shadowColor
+                    shadowColor = palette.shadowColor,
+                    isDark = palette.isDark,
+                    hairlineColor = palette.hairline,
+                    clayEdgeColor = palette.clayEdge,
+                    cardSecondaryColor = palette.cardSecondary
                 )
                 .padding(24.dp)
         ) {

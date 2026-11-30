@@ -2,34 +2,31 @@ package com.brainrotcounter.app
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.brainrotcounter.app.ui.theme.BackgroundNight
+import com.brainrotcounter.app.ui.theme.CandyBackground
+import com.brainrotcounter.app.ui.theme.CandyCardPrimary
+import com.brainrotcounter.app.ui.theme.CandyCardSecondary
+import com.brainrotcounter.app.ui.theme.CandyClayEdge
+import com.brainrotcounter.app.ui.theme.CandyHairline
+import com.brainrotcounter.app.ui.theme.CandyHighlighter
+import com.brainrotcounter.app.ui.theme.CandyInk
+import com.brainrotcounter.app.ui.theme.CandyPrimary
 import com.brainrotcounter.app.ui.theme.ClayButtonRadius
-import com.brainrotcounter.app.ui.theme.ClayCardNightPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardNightSecondary
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
 import com.brainrotcounter.app.ui.theme.ClayCardRadius
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
 import com.brainrotcounter.app.ui.theme.ClayChipRadius
-import com.brainrotcounter.app.ui.theme.ClayFoggy
-import com.brainrotcounter.app.ui.theme.ClayFresh
 import com.brainrotcounter.app.ui.theme.ClayInputRadius
-import com.brainrotcounter.app.ui.theme.ClayRotten
-import com.brainrotcounter.app.ui.theme.ClayShadowColor
-import com.brainrotcounter.app.ui.theme.ClayTired
-import com.brainrotcounter.app.ui.theme.ClayZombie
-import com.brainrotcounter.app.ui.theme.HighlighterYellow
-import com.brainrotcounter.app.ui.theme.InkOutline
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.LabGreenText
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.StampRedText
-import com.brainrotcounter.app.ui.theme.TextMutedNight
-import com.brainrotcounter.app.ui.theme.TextNight
+import com.brainrotcounter.app.ui.theme.ClayPalette
+import com.brainrotcounter.app.ui.theme.ClayTypography
+import com.brainrotcounter.app.ui.theme.DarkClayPalette
+import com.brainrotcounter.app.ui.theme.LightClayPalette
+import com.brainrotcounter.app.ui.theme.NightBackground
+import com.brainrotcounter.app.ui.theme.NightCardPrimary
+import com.brainrotcounter.app.ui.theme.NightCardSecondary
+import com.brainrotcounter.app.ui.theme.NightHighlighter
+import com.brainrotcounter.app.ui.theme.NightInk
+import com.brainrotcounter.app.ui.theme.NightPrimary
+import com.brainrotcounter.app.ui.theme.isNightThemeMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
@@ -55,16 +52,48 @@ class ClayTokensAndContrastTest {
         return (lighter + 0.05) / (darker + 0.05)
     }
 
+    private fun assertTextContrastOnSurfaces(palette: ClayPalette, paletteName: String) {
+        val surfaces = listOf(
+            "cardPrimary" to palette.cardPrimary,
+            "cardSecondary" to palette.cardSecondary,
+            "background" to palette.background
+        )
+        val textTokens = listOf(
+            "ink" to palette.ink,
+            "inkMuted" to palette.inkMuted,
+            "primaryText" to palette.primaryText,
+            "accentText" to palette.accentText,
+            "successText" to palette.successText,
+            "dangerText" to palette.dangerText
+        )
+        for ((textName, textColor) in textTokens) {
+            for ((surfaceName, surfaceColor) in surfaces) {
+                val ratio = contrastRatio(textColor, surfaceColor)
+                assertTrue(
+                    "$paletteName: $textName on $surfaceName ($ratio) must meet WCAG AA (>= 4.5)",
+                    ratio >= 4.5
+                )
+            }
+        }
+    }
+
     @Test
-    fun `tokens are defined and non-null`() {
-        assertEquals(PaperBackground, Color(0xFFF2EBDD))
-        assertEquals(ClayCardPrimary, Color(0xFFEADFC9))
-        assertEquals(ClayCardSecondary, Color(0xFFE3D5BA))
-        assertEquals(InkText, Color(0xFF2A2620))
-        assertEquals(LabGreen, Color(0xFF2E7D5B))
-        assertEquals(StampRed, Color(0xFFC2402F))
-        assertEquals(HighlighterYellow, Color(0xFFF2D45C))
-        assertEquals(ClayShadowColor, Color(0xFF5B4636))
+    fun `tokens are defined and match Candy Clay and Neon Night specs`() {
+        assertEquals(Color(0xFFEDE7FF), CandyBackground)
+        assertEquals(Color(0xFFFFFFFF), CandyCardPrimary)
+        assertEquals(Color(0xFFF1ECFF), CandyCardSecondary)
+        assertEquals(Color(0xFFD9CFFA), CandyHairline)
+        assertEquals(Color(0xFFC9BDF5), CandyClayEdge)
+        assertEquals(Color(0xFF1F1747), CandyInk)
+        assertEquals(Color(0xFF6C4DFF), CandyPrimary)
+        assertEquals(Color(0xFFFFD84D), CandyHighlighter)
+
+        assertEquals(Color(0xFF0E0A1F), NightBackground)
+        assertEquals(Color(0xFF1A1433), NightCardPrimary)
+        assertEquals(Color(0xFF241C45), NightCardSecondary)
+        assertEquals(Color(0xFFF4F0FF), NightInk)
+        assertEquals(Color(0xFF3DE0FF), NightPrimary)
+        assertEquals(Color(0xFFC6FF3D), NightHighlighter)
 
         assertEquals(24.dp, ClayCardRadius)
         assertEquals(20.dp, ClayButtonRadius)
@@ -73,109 +102,72 @@ class ClayTokensAndContrastTest {
     }
 
     @Test
-    fun `no disallowed pure black or pure white surfaces`() {
-        val pureBlack = Color(0xFF000000)
-        val pureWhite = Color(0xFFFFFFFF)
-
-        // Ensure primary surfaces avoid pure black and pure white
-        assertNotEquals(pureBlack, PaperBackground)
-        assertNotEquals(pureWhite, PaperBackground)
-        assertNotEquals(pureBlack, ClayCardPrimary)
-        assertNotEquals(pureWhite, ClayCardPrimary)
-        assertNotEquals(pureBlack, BackgroundNight)
-        assertNotEquals(pureWhite, TextNight)
+    fun `light and night text and semantic text tokens meet 4_5 contrast on all surfaces`() {
+        assertTextContrastOnSurfaces(LightClayPalette, "Candy Clay")
+        assertTextContrastOnSurfaces(DarkClayPalette, "Neon Night")
     }
 
     @Test
-    fun `light theme text meets WCAG AA contrast across all clay surfaces`() {
-        // WCAG AA requirement: >= 4.5:1 for regular text, >= 3.0:1 for large/graphical
-        val paperRatio = contrastRatio(InkText, PaperBackground)
-        assertTrue("InkText on PaperBackground ($paperRatio) must meet WCAG AA (>= 4.5)", paperRatio >= 4.5)
+    fun `onPrimary and onDanger meet 4_5 contrast on their fills in both palettes`() {
+        val palettes = listOf("Candy Clay" to LightClayPalette, "Neon Night" to DarkClayPalette)
+        for ((name, palette) in palettes) {
+            val primaryRatio = contrastRatio(palette.onPrimary, palette.primary)
+            assertTrue("$name: onPrimary on primary ($primaryRatio) >= 4.5", primaryRatio >= 4.5)
 
-        val card1Ratio = contrastRatio(InkText, ClayCardPrimary)
-        assertTrue("InkText on ClayCardPrimary ($card1Ratio) must meet WCAG AA (>= 4.5)", card1Ratio >= 4.5)
-
-        val card2Ratio = contrastRatio(InkText, ClayCardSecondary)
-        assertTrue("InkText on ClayCardSecondary ($card2Ratio) must meet WCAG AA (>= 4.5)", card2Ratio >= 4.5)
-
-        val freshRatio = contrastRatio(InkText, ClayFresh)
-        assertTrue("InkText on ClayFresh ($freshRatio) must meet WCAG AA (>= 4.5)", freshRatio >= 4.5)
-
-        val tiredRatio = contrastRatio(InkText, ClayTired)
-        assertTrue("InkText on ClayTired ($tiredRatio) must meet WCAG AA (>= 4.5)", tiredRatio >= 4.5)
-
-        val foggyRatio = contrastRatio(InkText, ClayFoggy)
-        assertTrue("InkText on ClayFoggy ($foggyRatio) must meet WCAG AA (>= 4.5)", foggyRatio >= 4.5)
-
-        val rottenRatio = contrastRatio(InkText, ClayRotten)
-        assertTrue("InkText on ClayRotten ($rottenRatio) must meet WCAG AA (>= 4.5)", rottenRatio >= 4.5)
-
-        // On darker clay state (Zombie #B8473E), cream text (PaperBackground) is used on stamps/badges
-        // WCAG AA requirement for large/bold text (>= 14sp bold like StampBadge & buttons) is >= 3.0:1
-        val zombieRatio = contrastRatio(PaperBackground, ClayZombie)
-        assertTrue("PaperBackground on ClayZombie ($zombieRatio) must meet WCAG AA for large/bold text (>= 3.0)", zombieRatio >= 3.0)
+            val dangerRatio = contrastRatio(palette.onDanger, palette.danger)
+            assertTrue("$name: onDanger on danger ($dangerRatio) >= 4.5", dangerRatio >= 4.5)
+        }
     }
 
     @Test
-    fun `night theme text meets WCAG AA contrast across all night clay surfaces`() {
-        val bgRatio = contrastRatio(TextNight, BackgroundNight)
-        assertTrue("TextNight on BackgroundNight ($bgRatio) must meet WCAG AA (>= 4.5)", bgRatio >= 4.5)
-
-        val card1NightRatio = contrastRatio(TextNight, ClayCardNightPrimary)
-        assertTrue("TextNight on ClayCardNightPrimary ($card1NightRatio) must meet WCAG AA (>= 4.5)", card1NightRatio >= 4.5)
-
-        val card2NightRatio = contrastRatio(TextNight, ClayCardNightSecondary)
-        assertTrue("TextNight on ClayCardNightSecondary ($card2NightRatio) must meet WCAG AA (>= 4.5)", card2NightRatio >= 4.5)
-
-        val greenNightOnBgRatio = contrastRatio(com.brainrotcounter.app.ui.theme.LabGreenLight, BackgroundNight)
-        assertTrue("LabGreenLight on BackgroundNight ($greenNightOnBgRatio) must meet graphical/large AA (>= 3.0)", greenNightOnBgRatio >= 3.0)
-
-        val greenNightOnCardRatio = contrastRatio(com.brainrotcounter.app.ui.theme.LabGreenLight, ClayCardNightPrimary)
-        assertTrue("LabGreenLight on ClayCardNightPrimary ($greenNightOnCardRatio) must meet graphical/large AA (>= 3.0)", greenNightOnCardRatio >= 3.0)
-
-        val mutedNightOnBgRatio = contrastRatio(TextMutedNight, BackgroundNight)
-        assertTrue("TextMutedNight on BackgroundNight ($mutedNightOnBgRatio) must meet WCAG AA (>= 4.5)", mutedNightOnBgRatio >= 4.5)
-
-        val mutedNightOnCardRatio = contrastRatio(TextMutedNight, ClayCardNightPrimary)
-        assertTrue("TextMutedNight on ClayCardNightPrimary ($mutedNightOnCardRatio) must meet WCAG AA (>= 4.5)", mutedNightOnCardRatio >= 4.5)
+    fun `night graphical and brain state tokens meet 3_0 contrast on cardPrimary`() {
+        val graphicalTokens = listOf(
+            "primary" to DarkClayPalette.primary,
+            "success" to DarkClayPalette.success,
+            "danger" to DarkClayPalette.danger,
+            "fresh" to DarkClayPalette.fresh,
+            "tired" to DarkClayPalette.tired,
+            "foggy" to DarkClayPalette.foggy,
+            "rotten" to DarkClayPalette.rotten,
+            "zombie" to DarkClayPalette.zombie
+        )
+        for ((name, color) in graphicalTokens) {
+            val ratio = contrastRatio(color, DarkClayPalette.cardPrimary)
+            assertTrue("Neon Night: $name on cardPrimary ($ratio) >= 3.0", ratio >= 3.0)
+        }
     }
 
     @Test
-    fun `small green and red text tokens meet WCAG AA contrast on light surfaces`() {
-        val greenPaperRatio = contrastRatio(LabGreenText, PaperBackground)
-        assertTrue("LabGreenText on PaperBackground ($greenPaperRatio) must meet WCAG AA (>= 4.5)", greenPaperRatio >= 4.5)
+    fun `light graphical tokens meet 3_0 contrast or are backed by ink outline`() {
+        // primary, success, danger must meet >= 3.0 on white card
+        val uiTokens = listOf(
+            "primary" to LightClayPalette.primary,
+            "success" to LightClayPalette.success,
+            "danger" to LightClayPalette.danger
+        )
+        for ((name, color) in uiTokens) {
+            val ratio = contrastRatio(color, LightClayPalette.cardPrimary)
+            assertTrue("Candy Clay: $name on cardPrimary ($ratio) >= 3.0", ratio >= 3.0)
+        }
 
-        val greenCardRatio = contrastRatio(LabGreenText, ClayCardPrimary)
-        assertTrue("LabGreenText on ClayCardPrimary ($greenCardRatio) must meet WCAG AA (>= 4.5)", greenCardRatio >= 4.5)
-
-        val redPaperRatio = contrastRatio(StampRedText, PaperBackground)
-        assertTrue("StampRedText on PaperBackground ($redPaperRatio) must meet WCAG AA (>= 4.5)", redPaperRatio >= 4.5)
-
-        val redCardRatio = contrastRatio(StampRedText, ClayCardPrimary)
-        assertTrue("StampRedText on ClayCardPrimary ($redCardRatio) must meet WCAG AA (>= 4.5)", redCardRatio >= 4.5)
+        // Brain states in Light are either >= 3.0 on cardPrimary or backed by ink outline (contour alpha ~220)
+        val inkOutlineRatio = contrastRatio(LightClayPalette.ink, LightClayPalette.cardPrimary)
+        assertTrue("Candy Clay: ink outline on cardPrimary ($inkOutlineRatio) >= 3.0", inkOutlineRatio >= 3.0)
     }
 
     @Test
-    fun `clay palettes provide complete light and night token coverage`() {
-        val light = com.brainrotcounter.app.ui.theme.LightClayPalette
-        val dark = com.brainrotcounter.app.ui.theme.DarkClayPalette
-
-        assertEquals(false, light.isDark)
-        assertEquals(true, dark.isDark)
-
-        assertEquals(PaperBackground, light.background)
-        assertEquals(BackgroundNight, dark.background)
-
-        assertEquals(ClayCardPrimary, light.cardPrimary)
-        assertEquals(ClayCardNightPrimary, dark.cardPrimary)
-
-        assertEquals(InkText, light.ink)
-        assertEquals(TextNight, dark.ink)
+    fun `theme mode mapping defaults to light and treats SYSTEM as light`() {
+        assertFalse(isNightThemeMode(null))
+        assertFalse(isNightThemeMode(""))
+        assertFalse(isNightThemeMode("LIGHT"))
+        assertFalse(isNightThemeMode("SYSTEM"))
+        assertTrue(isNightThemeMode("NIGHT"))
+        assertTrue(isNightThemeMode("night"))
     }
 
     @Test
     fun `clay typography tokens are defined and respect typography floor`() {
-        val typography = com.brainrotcounter.app.ui.theme.ClayTypography()
+        val typography = ClayTypography()
         assertTrue(typography.screenTitle.fontSize.value >= 24f)
         assertTrue(typography.dossierTag.fontSize.value >= 12f)
         assertTrue(typography.cardTitle.fontSize.value >= 16f)

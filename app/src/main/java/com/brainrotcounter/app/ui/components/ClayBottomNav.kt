@@ -33,13 +33,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.navigation.AppTab
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
 import com.brainrotcounter.app.ui.theme.clay
 
 /**
@@ -56,15 +49,20 @@ fun ClayBottomNavBar(
 ) {
     val springDp = rememberClaySpring<Dp>(dampingRatio = 0.70f)
     val tabs = AppTab.entries
+    val palette = ClayTheme.colors
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clay(
                 elevation = 8.dp,
-                color = ClayTheme.colors.cardPrimary,
+                color = palette.cardPrimary,
                 cornerRadius = 24.dp,
-                shadowColor = ClayTheme.colors.shadowColor
+                shadowColor = palette.shadowColor,
+                isDark = palette.isDark,
+                hairlineColor = palette.hairline,
+                clayEdgeColor = palette.clayEdge,
+                cardSecondaryColor = palette.cardSecondary
             )
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
@@ -88,9 +86,14 @@ fun ClayBottomNavBar(
                     .padding(horizontal = 6.dp, vertical = 2.dp)
                     .clay(
                         elevation = 4.dp,
-                        color = ClayTheme.colors.background,
+                        color = palette.background,
                         cornerRadius = 20.dp,
-                        shadowColor = ClayTheme.colors.shadowColor
+                        shadowColor = palette.shadowColor,
+                        isDark = palette.isDark,
+                        hairlineColor = palette.hairline,
+                        clayEdgeColor = palette.clayEdge,
+                        cardSecondaryColor = palette.cardSecondary,
+                        glowColor = if (palette.isDark) palette.primary else null
                     )
             )
 
@@ -103,7 +106,7 @@ fun ClayBottomNavBar(
             ) {
                 tabs.forEach { tab ->
                     val isSelected = tab == selectedTab
-                    val itemTint = if (isSelected) ClayTheme.colors.green else ClayTheme.colors.inkMuted
+                    val itemTint = if (isSelected) palette.primary else palette.inkMuted
 
                     Box(
                         modifier = Modifier

@@ -67,26 +67,12 @@ import com.brainrotcounter.app.ui.components.ClaySwitch
 import com.brainrotcounter.app.ui.components.LabTabPosition
 import com.brainrotcounter.app.ui.components.StampBadge
 import com.brainrotcounter.app.ui.navigation.AppTab
-import com.brainrotcounter.app.ui.theme.BackgroundNight
 import com.brainrotcounter.app.ui.theme.BrainRotTheme
-import com.brainrotcounter.app.ui.theme.ClayCardNightPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
+import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.InkOutline
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.SurfaceLight
-import com.brainrotcounter.app.ui.theme.SurfaceNight
-import com.brainrotcounter.app.ui.theme.TextNight
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
+import com.brainrotcounter.app.ui.theme.brainColor
 import com.brainrotcounter.app.ui.theme.clay
-import com.brainrotcounter.app.ui.theme.color
 
 enum class DebugPreviewTab {
     COMPONENTS,
@@ -119,11 +105,10 @@ fun BrainPreviewScreen(
     var is200FontScale by remember { mutableStateOf(false) }
     var selectedBrainFilter by remember { mutableStateOf<BrainState?>(null) }
 
-    val bgColor = if (isNightTheme) BackgroundNight else PaperBackground
-    val textColor = if (isNightTheme) TextNight else InkText
-    val surfaceColor = if (isNightTheme) ClayCardNightPrimary else ClayCardPrimary
-
     BrainRotTheme(darkTheme = isNightTheme) {
+        val palette = ClayTheme.colors
+        val bgColor = palette.background
+        val textColor = palette.ink
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -139,7 +124,7 @@ fun BrainPreviewScreen(
                                 text = "Tactile Clay Surfaces & Microinteractions",
                                 fontFamily = WorkSansFontFamily,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isNightTheme) TextNight.copy(alpha = 0.6f) else InkTextMuted
+                                color = palette.inkMuted
                             )
                         }
                     },
@@ -159,8 +144,8 @@ fun BrainPreviewScreen(
                             onClick = { isNightTheme = !isNightTheme },
                             label = { Text(if (isNightTheme) "Night" else "Light", fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = StampRed,
-                                selectedLabelColor = Color.White
+                                selectedContainerColor = palette.primary,
+                                selectedLabelColor = palette.onPrimary
                             )
                         )
                     },
@@ -204,7 +189,7 @@ fun BrainPreviewScreen(
                         val contentModifier = if (selectedWidthOption.widthDp != null) {
                             Modifier
                                 .width(selectedWidthOption.widthDp!!)
-                                .border(1.dp, InkOutline.copy(alpha = 0.25f))
+                                .border(1.dp, ClayTheme.colors.outline.copy(alpha = 0.25f))
                         } else {
                             Modifier.fillMaxWidth()
                         }
@@ -219,7 +204,7 @@ fun BrainPreviewScreen(
                                         isNightTheme = isNightTheme,
                                         selectedFilter = selectedBrainFilter,
                                         onSelectFilter = { selectedBrainFilter = it },
-                                        surfaceColor = surfaceColor,
+                                        surfaceColor = palette.cardPrimary,
                                         textColor = textColor
                                     )
                                 }
@@ -245,7 +230,7 @@ private fun ClayLabToolbar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isNightTheme) BackgroundNight else PaperBackground)
+            .background(ClayTheme.colors.background)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         // Row 1: Section Tabs (Components vs Mascot)
@@ -288,8 +273,8 @@ private fun ClayLabToolbar(
                 onClick = onToggleFontScale,
                 label = { Text(if (is200FontScale) "Aa 200%" else "Aa 100%", fontSize = 12.sp) },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = LabGreen,
-                    selectedLabelColor = Color.White
+                    selectedContainerColor = ClayTheme.colors.primary,
+                    selectedLabelColor = ClayTheme.colors.onPrimary
                 )
             )
         }
@@ -322,7 +307,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
         // Section 1: Buttons
         SectionHeader("1. BUTTONS (PILLOW CLAY - RESTING 6DP, ON-PRESS 2DP)")
         ClayCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Primary (Lab Green Clay)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Primary (Lab Green Clay)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 ClayButton(onClick = {}, style = ClayButtonStyle.PRIMARY, modifier = Modifier.weight(1f)) {
@@ -334,7 +319,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text("Secondary (Cream Clay)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Secondary (Cream Clay)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 ClaySecondaryButton(onClick = {}, modifier = Modifier.weight(1f)) {
@@ -346,7 +331,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text("Danger (Stamp Red Clay)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Danger (Stamp Red Clay)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 ClayButton(onClick = {}, style = ClayButtonStyle.DANGER, modifier = Modifier.weight(1f)) {
@@ -370,14 +355,14 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                color = InkText
+                color = ClayTheme.colors.ink
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Molded 24dp radius with +12% lightness highlight and -10% shade gradient.",
                 fontFamily = WorkSansFontFamily,
                 fontSize = 14.sp,
-                color = InkTextMuted
+                color = ClayTheme.colors.inkMuted
             )
         }
 
@@ -407,7 +392,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Clay Switch (Squish on Toggle)", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = InkText)
+                Text("Clay Switch (Squish on Toggle)", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = ClayTheme.colors.ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ClaySwitch(checked = switchState, onCheckedChange = { switchState = it })
                     ClaySwitch(checked = false, onCheckedChange = {}, enabled = false)
@@ -421,7 +406,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Clay Checkbox (Animated Ink Path)", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = InkText)
+                Text("Clay Checkbox (Animated Ink Path)", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = ClayTheme.colors.ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ClayCheckbox(checked = checkboxState, onCheckedChange = { checkboxState = it })
                     ClayCheckbox(checked = false, onCheckedChange = {}, enabled = false)
@@ -435,7 +420,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Clay Radio Buttons", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = InkText)
+                Text("Clay Radio Buttons", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = ClayTheme.colors.ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ClayRadioButton(selected = radioSelected == 1, onClick = { radioSelected = 1 })
                     ClayRadioButton(selected = radioSelected == 2, onClick = { radioSelected = 2 })
@@ -447,17 +432,17 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
         // Section 4: Sliders & Rotary Dial
         SectionHeader("4. SLIDERS & ROTARY CLAY DIAL")
         ClayCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Tactile Slider (Debossed Groove + Growing Knob): ${(sliderValue * 100).toInt()}%", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = InkText)
+            Text("Tactile Slider (Debossed Groove + Growing Knob): ${(sliderValue * 100).toInt()}%", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = ClayTheme.colors.ink)
             Spacer(modifier = Modifier.height(8.dp))
             ClaySlider(value = sliderValue, onValueChange = { sliderValue = it }, modifier = Modifier.fillMaxWidth())
 
             Spacer(modifier = Modifier.height(12.dp))
-            Text("Disabled Slider:", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Disabled Slider:", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(6.dp))
             ClaySlider(value = 0.35f, onValueChange = {}, enabled = false, modifier = Modifier.fillMaxWidth())
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Rotary Clay Dial (Interactive Drag/Tap):", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = InkText)
+            Text("Rotary Clay Dial (Interactive Drag/Tap):", fontFamily = WorkSansFontFamily, fontSize = 14.sp, color = ClayTheme.colors.ink)
             Spacer(modifier = Modifier.height(10.dp))
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 ClayDial(
@@ -472,14 +457,14 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
         // Section 5: Progress Bars & Integrity Tubes
         SectionHeader("5. PROGRESS BARS & INTEGRITY TUBES")
         ClayCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Standard Clay Progress (25% & 75%)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Standard Clay Progress (25% & 75%)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(6.dp))
             ClayProgressBar(progress = 0.25f, modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(8.dp))
             ClayProgressBar(progress = 0.75f, modifier = Modifier.fillMaxWidth())
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text("Brain Integrity Tubes (Health Gradient)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Brain Integrity Tubes (Health Gradient)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(6.dp))
             ClayIntegrityBar(healthPercent = 95, modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(6.dp))
@@ -491,7 +476,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
         // Section 6: Chips & Bottom Nav Bar
         SectionHeader("6. CHIPS & MOLDED BOTTOM NAVIGATION")
         ClayCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Clay Pebble Chips (Spring Click)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Clay Pebble Chips (Spring Click)", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ClayChip(label = "TODAY", selected = chipIndex == 0, onClick = { chipIndex = 0 })
@@ -501,7 +486,7 @@ private fun ClayComponentsShowcase(isNightTheme: Boolean) {
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Bottom Nav Bar Preview (Raised Pebble Slider):", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = InkTextMuted)
+            Text("Bottom Nav Bar Preview (Raised Pebble Slider):", fontFamily = WorkSansFontFamily, fontSize = 13.sp, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(8.dp))
             ClayBottomNavBar(
                 selectedTab = navTab,
@@ -572,7 +557,7 @@ private fun BrainMascotShowcase(
                         fontSize = 16.sp,
                         color = textColor
                     )
-                    StampBadge(text = state.specimenDiagnosis, color = state.color)
+                    StampBadge(text = state.specimenDiagnosis, color = ClayTheme.colors.brainColor(state))
                 }
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -580,7 +565,7 @@ private fun BrainMascotShowcase(
                     text = state.message,
                     fontFamily = WorkSansFontFamily,
                     fontSize = 13.sp,
-                    color = InkTextMuted
+                    color = ClayTheme.colors.inkMuted
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -593,7 +578,7 @@ private fun BrainMascotShowcase(
                 ) {
                     // 1. 48dp (Overlay Pill)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("48dp (OVERLAY PILL)", fontFamily = WorkSansFontFamily, fontSize = 12.sp, color = InkTextMuted)
+                        Text("48dp (OVERLAY PILL)", fontFamily = WorkSansFontFamily, fontSize = 12.sp, color = ClayTheme.colors.inkMuted)
                         Spacer(modifier = Modifier.height(6.dp))
                         Box(
                             modifier = Modifier
@@ -616,7 +601,7 @@ private fun BrainMascotShowcase(
 
                     // 2. 96dp (Card Level)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("96dp (MEDIUM CARD)", fontFamily = WorkSansFontFamily, fontSize = 12.sp, color = InkTextMuted)
+                        Text("96dp (MEDIUM CARD)", fontFamily = WorkSansFontFamily, fontSize = 12.sp, color = ClayTheme.colors.inkMuted)
                         Spacer(modifier = Modifier.height(6.dp))
                         Box(
                             modifier = Modifier
@@ -641,7 +626,7 @@ private fun BrainMascotShowcase(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("220dp (HERO HOME SCREEN - HIGH DETAIL)", fontFamily = WorkSansFontFamily, fontSize = 12.sp, color = InkTextMuted)
+                    Text("220dp (HERO HOME SCREEN - HIGH DETAIL)", fontFamily = WorkSansFontFamily, fontSize = 12.sp, color = ClayTheme.colors.inkMuted)
                     Spacer(modifier = Modifier.height(8.dp))
                     Box(
                         modifier = Modifier
@@ -661,7 +646,7 @@ private fun BrainMascotShowcase(
                         text = "Tap brain to test tactile squash-and-wiggle reaction",
                         fontFamily = WorkSansFontFamily,
                         fontSize = 12.sp,
-                        color = InkTextMuted
+                        color = ClayTheme.colors.inkMuted
                     )
                 }
             }
@@ -677,6 +662,6 @@ private fun SectionHeader(title: String) {
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.8.sp,
-        color = InkTextMuted
+        color = ClayTheme.colors.inkMuted
     )
 }

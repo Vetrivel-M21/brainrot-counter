@@ -31,15 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.theme.ClayButtonRadius
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
 import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
 import com.brainrotcounter.app.ui.theme.clay
 
 enum class ClayButtonStyle {
@@ -63,15 +56,15 @@ fun ClayButton(
     enabled: Boolean = true,
     style: ClayButtonStyle = ClayButtonStyle.PRIMARY,
     containerColor: Color = when (style) {
-        ClayButtonStyle.PRIMARY -> ClayTheme.colors.green
+        ClayButtonStyle.PRIMARY -> ClayTheme.colors.primary
         ClayButtonStyle.SECONDARY -> ClayTheme.colors.cardPrimary
-        ClayButtonStyle.DANGER -> ClayTheme.colors.stampRed
+        ClayButtonStyle.DANGER -> ClayTheme.colors.danger
         ClayButtonStyle.CUSTOM -> ClayTheme.colors.cardPrimary
     },
     contentColor: Color = when (style) {
-        ClayButtonStyle.PRIMARY -> ClayTheme.colors.background
+        ClayButtonStyle.PRIMARY -> ClayTheme.colors.onPrimary
         ClayButtonStyle.SECONDARY -> ClayTheme.colors.ink
-        ClayButtonStyle.DANGER -> ClayTheme.colors.background
+        ClayButtonStyle.DANGER -> ClayTheme.colors.onDanger
         ClayButtonStyle.CUSTOM -> ClayTheme.colors.ink
     },
     cornerRadius: Dp = ClayButtonRadius,
@@ -103,8 +96,9 @@ fun ClayButton(
         label = "clayScale"
     )
 
-    val actualContainerColor = if (enabled) containerColor else ClayTheme.colors.cardSecondary.copy(alpha = 0.6f)
-    val actualContentColor = if (enabled) contentColor else ClayTheme.colors.inkMuted.copy(alpha = 0.6f)
+    val palette = ClayTheme.colors
+    val actualContainerColor = if (enabled) containerColor else palette.cardSecondary.copy(alpha = 0.6f)
+    val actualContentColor = if (enabled) contentColor else palette.inkMuted.copy(alpha = 0.6f)
 
     Box(
         modifier = modifier
@@ -114,7 +108,14 @@ fun ClayButton(
                 elevation = currentElevation,
                 color = actualContainerColor,
                 cornerRadius = cornerRadius,
-                withBorder = style == ClayButtonStyle.SECONDARY
+                withBorder = style == ClayButtonStyle.SECONDARY,
+                borderColor = palette.outline,
+                shadowColor = palette.shadowColor,
+                isDark = palette.isDark,
+                hairlineColor = palette.hairline,
+                clayEdgeColor = palette.clayEdge,
+                cardSecondaryColor = palette.cardSecondary,
+                glowColor = if (palette.isDark && style == ClayButtonStyle.PRIMARY && enabled) palette.primary else null
             )
             .clickable(
                 interactionSource = interactionSource,

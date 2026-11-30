@@ -56,11 +56,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 
@@ -95,8 +90,8 @@ fun ClaySwitch(
         label = "switchThumbOffset"
     )
 
-    val trackColor = if (checked) ClayTheme.colors.green.copy(alpha = 0.35f) else ClayTheme.colors.cardSecondary
-    val thumbColor = if (checked) ClayTheme.colors.green else ClayTheme.colors.cardPrimary
+    val trackColor = if (checked) ClayTheme.colors.primary.copy(alpha = 0.35f) else ClayTheme.colors.cardSecondary
+    val thumbColor = if (checked) ClayTheme.colors.primary else ClayTheme.colors.cardPrimary
     val interactionSource = remember { MutableInteractionSource() }
     val triggerHaptic = rememberClayHaptic()
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -131,7 +126,11 @@ fun ClaySwitch(
                     color = trackColor,
                     cornerRadius = 16.dp,
                     isDebossed = true,
-                    shadowColor = ClayTheme.colors.shadowColor
+                    shadowColor = ClayTheme.colors.shadowColor,
+                    isDark = ClayTheme.colors.isDark,
+                    hairlineColor = ClayTheme.colors.hairline,
+                    clayEdgeColor = ClayTheme.colors.clayEdge,
+                    cardSecondaryColor = ClayTheme.colors.cardSecondary
                 ),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -145,7 +144,11 @@ fun ClaySwitch(
                     elevation = 4.dp,
                     color = thumbColor,
                     cornerRadius = 13.dp,
-                    shadowColor = ClayTheme.colors.shadowColor
+                    shadowColor = ClayTheme.colors.shadowColor,
+                    isDark = ClayTheme.colors.isDark,
+                    hairlineColor = ClayTheme.colors.hairline,
+                    clayEdgeColor = ClayTheme.colors.clayEdge,
+                    cardSecondaryColor = ClayTheme.colors.cardSecondary
                 )
         )
         }
@@ -249,7 +252,7 @@ fun ClaySlider(
                         .height(12.dp)
                         .clay(
                             elevation = 1.dp,
-                            color = ClayTheme.colors.green,
+                            color = ClayTheme.colors.primary,
                             cornerRadius = 6.dp,
                             shadowColor = ClayTheme.colors.shadowColor
                         )
@@ -325,14 +328,14 @@ fun ClayCheckbox(
                 .size(24.dp)
                 .clay(
                     elevation = if (checked) 2.dp else 3.dp,
-                    color = if (checked) ClayTheme.colors.green else ClayTheme.colors.cardSecondary,
+                    color = if (checked) ClayTheme.colors.primary else ClayTheme.colors.cardSecondary,
                     cornerRadius = 8.dp,
                     shadowColor = ClayTheme.colors.shadowColor
                 ),
             contentAlignment = Alignment.Center
         ) {
         if (checkProgress > 0.05f) {
-            val checkColor = if (ClayTheme.colors.isDark) ClayTheme.colors.cardPrimary else PaperBackground
+            val checkColor = ClayTheme.colors.onPrimary
             Canvas(modifier = Modifier.size(16.dp)) {
                 val w = size.width
                 val h = size.height
@@ -422,7 +425,7 @@ fun ClayRadioButton(
                         .size(12.dp)
                         .clay(
                             elevation = 2.dp,
-                            color = ClayTheme.colors.green,
+                            color = ClayTheme.colors.primary,
                             cornerRadius = 6.dp,
                             shadowColor = ClayTheme.colors.shadowColor
                         )

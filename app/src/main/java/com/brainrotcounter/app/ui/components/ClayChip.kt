@@ -26,14 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
 import com.brainrotcounter.app.ui.theme.ClayChipRadius
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 
@@ -51,9 +45,10 @@ fun ClayChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: (@Composable () -> Unit)? = null,
-    activeColor: Color = ClayTheme.colors.green,
+    activeColor: Color = ClayTheme.colors.primary,
     inactiveColor: Color = ClayTheme.colors.cardSecondary
 ) {
+    val palette = ClayTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val springDp = rememberClaySpring<Dp>(dampingRatio = 0.65f)
@@ -71,11 +66,7 @@ fun ClayChip(
     )
 
     val backgroundColor = if (selected) activeColor else inactiveColor
-    val textColor = if (selected) {
-        if (ClayTheme.colors.isDark) ClayTheme.colors.cardPrimary else ClayTheme.colors.background
-    } else {
-        ClayTheme.colors.ink
-    }
+    val textColor = if (selected) palette.onPrimary else palette.ink
 
     Box(
         modifier = modifier
@@ -85,7 +76,14 @@ fun ClayChip(
                 elevation = currentElevation,
                 color = backgroundColor,
                 cornerRadius = ClayChipRadius,
-                withBorder = !selected
+                withBorder = !selected,
+                borderColor = palette.outline,
+                shadowColor = palette.shadowColor,
+                isDark = palette.isDark,
+                hairlineColor = palette.hairline,
+                clayEdgeColor = palette.clayEdge,
+                cardSecondaryColor = palette.cardSecondary,
+                glowColor = if (palette.isDark && selected && enabled) activeColor else null
             )
             .clickable(
                 enabled = enabled,

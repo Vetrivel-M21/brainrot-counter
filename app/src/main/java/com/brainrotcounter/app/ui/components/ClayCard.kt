@@ -26,15 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
 import com.brainrotcounter.app.ui.theme.ClayCardRadius
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
 import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.HighlighterYellow
-import com.brainrotcounter.app.ui.theme.InkOutline
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 
@@ -53,14 +47,16 @@ fun LabMaskingTape(
     label: String? = null,
     rotation: Float = -2.5f
 ) {
+    val palette = ClayTheme.colors
+    val labelInk = if (palette.isDark) palette.onPrimary else palette.ink
     Box(
         modifier = modifier
             .rotate(rotation)
             .background(
-                color = HighlighterYellow.copy(alpha = 0.65f),
+                color = palette.highlighter.copy(alpha = 0.78f),
                 shape = RoundedCornerShape(2.dp)
             )
-            .border(0.5.dp, InkOutline.copy(alpha = 0.3f), RoundedCornerShape(2.dp))
+            .border(0.5.dp, palette.outline.copy(alpha = 0.35f), RoundedCornerShape(2.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -70,7 +66,7 @@ fun LabMaskingTape(
                 fontFamily = WorkSansFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
-                color = InkText.copy(alpha = 0.85f),
+                color = labelInk,
                 letterSpacing = 1.sp
             )
         }
@@ -97,6 +93,7 @@ fun ClayCard(
 ) {
     Box(modifier = modifier.semantics(mergeDescendants = true) {}) {
         // Main Clay Card
+        val palette = ClayTheme.colors
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,7 +102,12 @@ fun ClayCard(
                     color = backgroundColor,
                     cornerRadius = cornerRadius,
                     withBorder = withBorder,
-                    shadowColor = ClayTheme.colors.shadowColor
+                    borderColor = palette.outline,
+                    shadowColor = palette.shadowColor,
+                    isDark = palette.isDark,
+                    hairlineColor = palette.hairline,
+                    clayEdgeColor = palette.clayEdge,
+                    cardSecondaryColor = palette.cardSecondary
                 )
                 .padding(contentPadding)
         ) {
@@ -186,6 +188,7 @@ fun ClayStatCard(
         Spacer(modifier = Modifier.height(10.dp))
 
         // Debossed (Pressed-in) Number Well
+        val palette = ClayTheme.colors
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -194,7 +197,11 @@ fun ClayStatCard(
                     color = debossedColor,
                     cornerRadius = 16.dp,
                     isDebossed = true,
-                    shadowColor = ClayTheme.colors.shadowColor
+                    shadowColor = palette.shadowColor,
+                    isDark = palette.isDark,
+                    hairlineColor = palette.hairline,
+                    clayEdgeColor = palette.clayEdge,
+                    cardSecondaryColor = palette.cardSecondary
                 )
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center

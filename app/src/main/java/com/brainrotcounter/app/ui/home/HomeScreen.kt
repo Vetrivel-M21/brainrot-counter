@@ -64,21 +64,7 @@ import com.brainrotcounter.app.ui.components.RubberStampBadge
 import com.brainrotcounter.app.ui.components.StampBadge
 import com.brainrotcounter.app.ui.components.rememberClaySpring
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.BrainTiredColor
-import com.brainrotcounter.app.ui.theme.ClayTired
 import com.brainrotcounter.app.ui.theme.TextTiredLight
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.LineLight
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.PaperLight
-import com.brainrotcounter.app.ui.theme.StampRed
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 import com.brainrotcounter.app.util.DateUtils
@@ -194,9 +180,9 @@ fun HomeScreen(
             )
 
             val ringColor = when {
-                todayCount > dailyLimit -> StampRed
-                todayCount >= (dailyLimit * 0.8f) -> BrainTiredColor
-                else -> LabGreen
+                todayCount > dailyLimit -> ClayTheme.colors.danger
+                todayCount >= (dailyLimit * 0.8f) -> ClayTheme.colors.tired
+                else -> ClayTheme.colors.primary
             }
 
             val debossedTrackColor = ClayTheme.colors.cardSecondary
@@ -230,14 +216,19 @@ fun HomeScreen(
             }
 
             // Tactile Clay Center Pillow for Brain Character
+            val palette = ClayTheme.colors
             Box(
                 modifier = Modifier
                     .size(214.dp)
                     .clay(
                         elevation = 6.dp,
-                        color = ClayTheme.colors.cardPrimary,
+                        color = palette.cardPrimary,
                         cornerRadius = 107.dp,
-                        shadowColor = ClayTheme.colors.shadowColor
+                        shadowColor = palette.shadowColor,
+                        isDark = palette.isDark,
+                        hairlineColor = palette.hairline,
+                        clayEdgeColor = palette.clayEdge,
+                        cardSecondaryColor = palette.cardSecondary
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -264,8 +255,8 @@ fun HomeScreen(
                 text = "$todayCount / $dailyLimit today",
                 style = ClayTheme.typography.cardTitle,
                 color = when {
-                    todayCount > dailyLimit -> StampRed
-                    todayCount >= (dailyLimit * 0.8f) -> if (ClayTheme.colors.isDark) ClayTired else TextTiredLight
+                    todayCount > dailyLimit -> ClayTheme.colors.dangerText
+                    todayCount >= (dailyLimit * 0.8f) -> if (ClayTheme.colors.isDark) ClayTheme.colors.tired else TextTiredLight
                     else -> ClayTheme.colors.ink
                 }
             )
@@ -273,7 +264,7 @@ fun HomeScreen(
             Text(
                 text = "(Adjust Goal)",
                 style = ClayTheme.typography.dossierTag,
-                color = ClayTheme.colors.greenText
+                color = ClayTheme.colors.primaryText
             )
         }
 
@@ -310,7 +301,11 @@ fun HomeScreen(
                                     ServiceStatus.ENABLED_NOT_CONNECTED -> "SERVICE STALLED"
                                     ServiceStatus.OFF -> "TRACKING OFF"
                                 },
-                                color = if (accessibilityStatus == ServiceStatus.ENABLED_NOT_CONNECTED) (if (ClayTheme.colors.isDark) ClayTired else TextTiredLight) else StampRed
+                                color = if (accessibilityStatus == ServiceStatus.ENABLED_NOT_CONNECTED) {
+                                    if (ClayTheme.colors.isDark) ClayTheme.colors.tired else TextTiredLight
+                                } else {
+                                    ClayTheme.colors.dangerText
+                                }
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
@@ -395,9 +390,9 @@ fun HomeScreen(
             ClayIntegrityBar(
                 healthPercent = healthPercent,
                 barColor = when {
-                    healthPercent > 60 -> LabGreen
-                    healthPercent > 30 -> BrainTiredColor
-                    else -> StampRed
+                    healthPercent > 60 -> ClayTheme.colors.success
+                    healthPercent > 30 -> ClayTheme.colors.tired
+                    else -> ClayTheme.colors.danger
                 }
             )
 
@@ -435,7 +430,7 @@ fun HomeScreen(
                     Text(
                         text = "$daysUnderThisWeek / $totalRecordedThisWeek days",
                         style = ClayTheme.typography.sectionTitle,
-                        color = LabGreen
+                        color = ClayTheme.colors.successText
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -482,7 +477,7 @@ fun HomeScreen(
                     Text(
                         text = if (isTrackingPaused) "Tracking Paused" else "Active Monitoring",
                         style = ClayTheme.typography.titleMedium,
-                        color = if (isTrackingPaused) ClayTheme.colors.stampRedText else ClayTheme.colors.greenText
+                        color = if (isTrackingPaused) ClayTheme.colors.dangerText else ClayTheme.colors.successText
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -610,10 +605,10 @@ private fun AccessibilityStatusRow(
     status: ServiceStatus,
     onEnable: () -> Unit
 ) {
-    val (dotColor, statusText, actionText) = when (status) {
-        ServiceStatus.RUNNING -> Triple(LabGreen, "ACTIVE", null)
-        ServiceStatus.ENABLED_NOT_CONNECTED -> Triple(ClayTired, "STALLED", "RESTART")
-        ServiceStatus.OFF -> Triple(StampRed, "OFF", "ENABLE")
+    val (dotColor, textColor, statusText, actionText) = when (status) {
+        ServiceStatus.RUNNING -> Quad(ClayTheme.colors.success, ClayTheme.colors.successText, "ACTIVE", null)
+        ServiceStatus.ENABLED_NOT_CONNECTED -> Quad(ClayTheme.colors.tired, if (ClayTheme.colors.isDark) ClayTheme.colors.tired else TextTiredLight, "STALLED", "RESTART")
+        ServiceStatus.OFF -> Quad(ClayTheme.colors.danger, ClayTheme.colors.dangerText, "OFF", "ENABLE")
     }
 
     Row(
@@ -644,11 +639,13 @@ private fun AccessibilityStatusRow(
             Text(
                 text = statusText,
                 style = ClayTheme.typography.badgeLabel,
-                color = dotColor
+                color = textColor
             )
         }
     }
 }
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 @Composable
 private fun PermissionRow(
@@ -665,7 +662,7 @@ private fun PermissionRow(
             Box(
                 modifier = Modifier
                     .size(10.dp)
-                    .background(if (isEnabled) LabGreen else StampRed, CircleShape)
+                    .background(if (isEnabled) ClayTheme.colors.success else ClayTheme.colors.danger, CircleShape)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -684,7 +681,7 @@ private fun PermissionRow(
             Text(
                 text = "ACTIVE",
                 style = ClayTheme.typography.badgeLabel,
-                color = ClayTheme.colors.greenText
+                color = ClayTheme.colors.successText
             )
         }
     }
