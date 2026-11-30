@@ -1,45 +1,35 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
 package com.brainrotcounter.app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.Font
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.R
 
-// Google Font Provider for Clay Lab Typography
-private val fontProvider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs
-)
-
-// Fredoka (OFL, rounded) for headings & big numbers
-private val fredokaFont = GoogleFont("Fredoka")
+// Bundled OFL Fonts in res/font/ (zero-network, no GMS font provider needed)
 val FredokaFamily = FontFamily(
-    Font(googleFont = fredokaFont, fontProvider = fontProvider, weight = FontWeight.Normal),
-    Font(googleFont = fredokaFont, fontProvider = fontProvider, weight = FontWeight.Medium),
-    Font(googleFont = fredokaFont, fontProvider = fontProvider, weight = FontWeight.SemiBold),
-    Font(googleFont = fredokaFont, fontProvider = fontProvider, weight = FontWeight.Bold)
+    Font(resId = R.font.fredoka, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(resId = R.font.fredoka, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    Font(resId = R.font.fredoka, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(resId = R.font.fredoka, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
 )
 
-// Work Sans for body
-private val workSansFont = GoogleFont("Work Sans")
 val WorkSansFamily = FontFamily(
-    Font(googleFont = workSansFont, fontProvider = fontProvider, weight = FontWeight.Normal),
-    Font(googleFont = workSansFont, fontProvider = fontProvider, weight = FontWeight.Medium),
-    Font(googleFont = workSansFont, fontProvider = fontProvider, weight = FontWeight.SemiBold),
-    Font(googleFont = workSansFont, fontProvider = fontProvider, weight = FontWeight.Bold)
+    Font(resId = R.font.work_sans, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(resId = R.font.work_sans, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    Font(resId = R.font.work_sans, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(resId = R.font.work_sans, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
 )
 
-// Caveat for margin notes & stamp accents
-private val caveatFont = GoogleFont("Caveat")
 val CaveatFamily = FontFamily(
-    Font(googleFont = caveatFont, fontProvider = fontProvider, weight = FontWeight.Normal),
-    Font(googleFont = caveatFont, fontProvider = fontProvider, weight = FontWeight.Bold)
+    Font(resId = R.font.caveat, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(resId = R.font.caveat, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
 )
 
 // Convenient aliases

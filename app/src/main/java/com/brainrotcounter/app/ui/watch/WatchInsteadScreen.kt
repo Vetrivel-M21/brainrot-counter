@@ -92,7 +92,7 @@ fun WatchInsteadScreen(
             Spacer(modifier = Modifier.height(6.dp))
         }
 
-        items(sortedCategories) { category ->
+        items(sortedCategories, key = { it.rxCode }) { category ->
             PrescriptionSlipClayCard(
                 category = category,
                 onClick = {

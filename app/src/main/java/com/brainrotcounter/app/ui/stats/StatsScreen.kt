@@ -21,8 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,13 +76,13 @@ fun StatsScreen(
     var sessions by remember { mutableStateOf<List<SessionEntity>>(emptyList()) }
 
     val dailyCounts = remember(history) { history.associate { it.date to it.count } }
-    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsState(initial = emptyList())
+    val existingUnlocks by (repository?.getAchievementUnlocksFlow() ?: flowOf(emptyList())).collectAsStateWithLifecycle(initialValue = emptyList())
     val existingUnlocksMap = remember(existingUnlocks) { existingUnlocks.associateBy { it.id } }
 
-    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsState(initial = true)
-    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsState(initial = 0)
-    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsState(initial = false)
-    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsState(initial = 0L)
+    val quizCompleted by (settingsStore?.onboardingDoneFlow ?: flowOf(true)).collectAsStateWithLifecycle(initialValue = true)
+    val documentarySwaps by (settingsStore?.documentarySwapsFlow ?: flowOf(0)).collectAsStateWithLifecycle(initialValue = 0)
+    val isOverlayHidden by (settingsStore?.overlayHiddenFlow ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
+    val zenModeStartTime by (settingsStore?.zenModeStartTimeFlow ?: flowOf(0L)).collectAsStateWithLifecycle(initialValue = 0L)
 
     // Query hourly records and sessions for analytics
     LaunchedEffect(repository) {

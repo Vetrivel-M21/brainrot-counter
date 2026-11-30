@@ -32,8 +32,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,8 +59,8 @@ fun EvidenceCaptureScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val state by EvidenceCaptureTool.state.collectAsState()
-    val liveState by com.brainrotcounter.app.debug.ReelsDiagnostics.liveState.collectAsState()
+    val state by EvidenceCaptureTool.state.collectAsStateWithLifecycle()
+    val liveState by com.brainrotcounter.app.debug.ReelsDiagnostics.liveState.collectAsStateWithLifecycle()
     val deviceInfo = remember { EvidenceCaptureTool.getDeviceInfo(context) }
     var showReportDialog by remember { mutableStateOf(false) }
 

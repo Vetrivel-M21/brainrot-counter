@@ -26,8 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -350,7 +350,7 @@ private fun PermissionSetupPage(
     val lifecycleOwner = LocalLifecycleOwner.current
     val palette = ClayTheme.colors
     val isPlayInstall = remember { PermissionChecker.isInstalledFromPlayStore(context) }
-    val reducedMotion by settingsStore.reducedMotionFlow.collectAsState(initial = false)
+    val reducedMotion by settingsStore.reducedMotionFlow.collectAsStateWithLifecycle(initialValue = false)
 
     var accessibilityStatus by remember { mutableStateOf(PermissionChecker.getAccessibilityStatus(context)) }
     var overlayGranted by remember { mutableStateOf(PermissionChecker.canDrawOverlays(context)) }

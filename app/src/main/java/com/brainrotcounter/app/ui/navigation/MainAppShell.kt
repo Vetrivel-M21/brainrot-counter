@@ -14,8 +14,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -84,7 +84,7 @@ fun MainAppShell(
     onClearAllData: () -> Unit,
     reelCounter: com.brainrotcounter.app.domain.ReelCounter? = null
 ) {
-    val counterState by (reelCounter?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow(com.brainrotcounter.app.domain.ReelCounterState()) }).collectAsState()
+    val counterState by (reelCounter?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow(com.brainrotcounter.app.domain.ReelCounterState()) }).collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableStateOf(AppTab.HOME) }
     var currentSubScreen by remember { mutableStateOf(SubScreen.NONE) }
