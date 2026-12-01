@@ -557,23 +557,26 @@ fun AchievementCollectionTile(
     val isUnlocked = progress.unlocked
     val isUnseen = isUnlocked && !progress.isSeen
 
-    // Stamp slam scale animation: 1.4 down to 1.0 with a quick bounce
-    val stampScale = remember { Animatable(if (isUnseen && !reducedMotion) 1.4f else 1f) }
+    // Subtle clay stamp bounce animation: 0.92 -> 1.02 -> 1.0 (never overflows grid bounds)
+    val stampScale = remember { Animatable(1f) }
 
     LaunchedEffect(isUnseen, reducedMotion) {
         if (isUnseen && !reducedMotion) {
-            // Slam 1.4 -> 0.95 -> 1.0 in 220ms
+            stampScale.snapTo(0.92f)
             stampScale.animateTo(
-                targetValue = 0.95f,
-                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing)
+                targetValue = 1.02f,
+                animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing)
             )
             stampScale.animateTo(
                 targetValue = 1.0f,
-                animationSpec = tween(durationMillis = 60, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 80, easing = FastOutSlowInEasing)
             )
             onSeenAnimationDone()
-        } else if (isUnseen) {
-            onSeenAnimationDone()
+        } else {
+            stampScale.snapTo(1.0f)
+            if (isUnseen) {
+                onSeenAnimationDone()
+            }
         }
     }
 
