@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
-import com.brainrotcounter.app.ui.theme.ClayTired
 import com.brainrotcounter.app.ui.theme.TextTiredLight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,9 +34,6 @@ import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.data.local.HourlyCountEntity
 import com.brainrotcounter.app.ui.components.InkMoonIcon
 import com.brainrotcounter.app.ui.components.InkSunIcon
-import com.brainrotcounter.app.ui.theme.BrainTiredColor
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
 import com.brainrotcounter.app.util.DateUtils
 
 /**
@@ -99,6 +95,7 @@ fun HourlyHeatmap(
         val emptyCellColor = ClayTheme.colors.cardSecondary.copy(alpha = 0.5f)
         val midCellColor = ClayTheme.colors.ink.copy(alpha = 0.68f)
         val highCellColor = ClayTheme.colors.ink
+        val primaryColor = ClayTheme.colors.primary
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -114,8 +111,8 @@ fun HourlyHeatmap(
                     val count = matrix[Pair(dateStr, hour)] ?: 0
                     val cellColor = when {
                         count == 0 -> emptyCellColor
-                        count in 1..4 -> LabGreen.copy(alpha = 0.28f)
-                        count in 5..14 -> LabGreen.copy(alpha = 0.65f)
+                        count in 1..4 -> primaryColor.copy(alpha = 0.28f)
+                        count in 5..14 -> primaryColor.copy(alpha = 0.65f)
                         count in 15..29 -> midCellColor
                         else -> highCellColor
                     }
@@ -143,20 +140,20 @@ fun HourlyHeatmap(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (lateNightPct > 25) {
-                    InkMoonIcon(tint = BrainTiredColor, size = 16.dp)
+                    InkMoonIcon(tint = ClayTheme.colors.tired, size = 16.dp)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Late-night scrolling: $lateNightPct% of total",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                        color = if (ClayTheme.colors.isDark) ClayTired else TextTiredLight
+                        color = if (ClayTheme.colors.isDark) ClayTheme.colors.tired else TextTiredLight
                     )
                 } else {
-                    InkSunIcon(tint = LabGreen, size = 16.dp)
+                    InkSunIcon(tint = ClayTheme.colors.primary, size = 16.dp)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Balanced daytime scrolling pattern",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                        color = LabGreen
+                        color = ClayTheme.colors.primaryText
                     )
                 }
             }
@@ -164,11 +161,11 @@ fun HourlyHeatmap(
             // Mini Legend
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(text = "Less ", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = ClayTheme.colors.inkMuted)
-                Box(modifier = Modifier.size(10.dp).background(ClayTheme.colors.cardSecondary, RoundedCornerShape(2.dp)).border(0.5.dp, InkMutedLight, RoundedCornerShape(2.dp)))
+                Box(modifier = Modifier.size(10.dp).background(ClayTheme.colors.cardSecondary, RoundedCornerShape(2.dp)).border(0.5.dp, ClayTheme.colors.inkMuted, RoundedCornerShape(2.dp)))
                 Spacer(modifier = Modifier.width(3.dp))
-                Box(modifier = Modifier.size(10.dp).background(LabGreen.copy(alpha = 0.35f), RoundedCornerShape(2.dp)))
+                Box(modifier = Modifier.size(10.dp).background(ClayTheme.colors.primary.copy(alpha = 0.35f), RoundedCornerShape(2.dp)))
                 Spacer(modifier = Modifier.width(3.dp))
-                Box(modifier = Modifier.size(10.dp).background(LabGreen.copy(alpha = 0.75f), RoundedCornerShape(2.dp)))
+                Box(modifier = Modifier.size(10.dp).background(ClayTheme.colors.primary.copy(alpha = 0.75f), RoundedCornerShape(2.dp)))
                 Spacer(modifier = Modifier.width(3.dp))
                 Box(modifier = Modifier.size(10.dp).background(ClayTheme.colors.ink, RoundedCornerShape(2.dp)))
                 Text(text = " More", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = ClayTheme.colors.inkMuted)

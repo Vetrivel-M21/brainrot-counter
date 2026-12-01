@@ -46,13 +46,7 @@ import androidx.compose.ui.window.Dialog
 import com.brainrotcounter.app.debug.EvidenceCaptureTool
 import com.brainrotcounter.app.ui.components.SpecimenCard
 import com.brainrotcounter.app.ui.components.StampBadge
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.LineLight
-import com.brainrotcounter.app.ui.theme.PaperLight
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.SurfaceLight
+import com.brainrotcounter.app.ui.theme.ClayTheme
 
 @Composable
 fun EvidenceCaptureScreen(
@@ -67,7 +61,7 @@ fun EvidenceCaptureScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(PaperLight)
+            .background(ClayTheme.colors.background)
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
@@ -80,7 +74,7 @@ fun EvidenceCaptureScreen(
                 Icon(
                     imageVector = Icons.Default.ArrowBack,
                     contentDescription = "Back",
-                    tint = InkLight
+                    tint = ClayTheme.colors.ink
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -88,12 +82,12 @@ fun EvidenceCaptureScreen(
                 Text(
                     text = "SPECIMEN CAPTURE // STEP 1",
                     style = MaterialTheme.typography.labelSmall,
-                    color = StampRed
+                    color = ClayTheme.colors.danger
                 )
                 Text(
                     text = "Reels Evidence Tool",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = InkLight
+                    color = ClayTheme.colors.ink
                 )
             }
         }
@@ -104,22 +98,22 @@ fun EvidenceCaptureScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.5.dp, InkLight, RoundedCornerShape(4.dp))
-                .background(SurfaceLight)
+                .border(1.5.dp, ClayTheme.colors.ink, RoundedCornerShape(4.dp))
+                .background(ClayTheme.colors.cardPrimary)
                 .padding(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = null,
-                    tint = LabGreen,
+                    tint = ClayTheme.colors.success,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = state.lastStatusMessage,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = InkLight
+                    color = ClayTheme.colors.ink
                 )
             }
         }
@@ -128,9 +122,9 @@ fun EvidenceCaptureScreen(
 
         // Real-Time Live Diagnostic Monitor (Step 1)
         SpecimenCard {
-            Text(text = "LIVE DETECTION & SERVICE MONITOR", style = MaterialTheme.typography.labelSmall, color = StampRed)
+            Text(text = "LIVE DETECTION & SERVICE MONITOR", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.danger)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Real-time service telemetry (Step 1 diagnosis)", style = MaterialTheme.typography.bodySmall, color = InkMutedLight)
+            Text(text = "Real-time service telemetry (Step 1 diagnosis)", style = MaterialTheme.typography.bodySmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(10.dp))
             InfoRow("Foreground Package", "${liveState.lastSeenPackage} ${if (liveState.isRootNull) "[root=null]" else "[root=present]"}")
             InfoRow("Last Event", "${liveState.lastEventType} (${liveState.lastEventClassName})")
@@ -146,9 +140,9 @@ fun EvidenceCaptureScreen(
 
         // Device & Environment Info Card
         SpecimenCard {
-            Text(text = "DEVICE & INSTAGRAM FACTS", style = MaterialTheme.typography.labelSmall, color = InkMutedLight)
+            Text(text = "DEVICE & INSTAGRAM FACTS", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Real-device environment facts", style = MaterialTheme.typography.bodySmall, color = InkMutedLight)
+            Text(text = "Real-device environment facts", style = MaterialTheme.typography.bodySmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(10.dp))
             InfoRow("Android Version", "${deviceInfo.androidRelease} (API ${deviceInfo.sdkInt})")
             InfoRow("Hardware Model", "${deviceInfo.manufacturer} ${deviceInfo.model}")
@@ -160,9 +154,9 @@ fun EvidenceCaptureScreen(
 
         // 1. Structural Snapshots Card
         SpecimenCard {
-            Text(text = "1. SCREEN SNAPSHOTS (NODE TREE ≤ 8)", style = MaterialTheme.typography.labelSmall, color = InkMutedLight)
+            Text(text = "1. SCREEN SNAPSHOTS (NODE TREE ≤ 8)", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Purely structural facts. ZERO text or contentDescription.", style = MaterialTheme.typography.bodySmall, color = InkMutedLight)
+            Text(text = "Purely structural facts. ZERO text or contentDescription.", style = MaterialTheme.typography.bodySmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(12.dp))
 
             EvidenceCaptureTool.TargetScreen.entries.forEach { screen ->
@@ -176,7 +170,7 @@ fun EvidenceCaptureScreen(
                         .padding(vertical = 6.dp)
                         .border(
                             width = 1.dp,
-                            color = if (isArmed) StampRed else if (isCaptured) LabGreen else LineLight,
+                            color = if (isArmed) ClayTheme.colors.danger else if (isCaptured) ClayTheme.colors.success else ClayTheme.colors.hairline,
                             shape = RoundedCornerShape(4.dp)
                         )
                         .padding(10.dp)
@@ -191,19 +185,19 @@ fun EvidenceCaptureScreen(
                                 text = screen.displayName,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontSize = 16.sp,
-                                color = InkLight
+                                color = ClayTheme.colors.ink
                             )
                             Text(
                                 text = screen.instructions,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = InkMutedLight
+                                color = ClayTheme.colors.inkMuted
                             )
                         }
 
                         if (isCaptured) {
-                            StampBadge("CAPTURED", color = LabGreen)
+                            StampBadge("CAPTURED", color = ClayTheme.colors.success)
                         } else if (isArmed) {
-                            StampBadge("ARMED", color = StampRed)
+                            StampBadge("ARMED", color = ClayTheme.colors.danger)
                         }
                     }
 
@@ -212,7 +206,7 @@ fun EvidenceCaptureScreen(
                         Text(
                             text = "Nodes: ${snapshot.totalNodes} | Scrollables: ${snapshot.scrollableNodes.size} | IDs: ${snapshot.viewIds.size}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkMutedLight
+                            color = ClayTheme.colors.inkMuted
                         )
                     }
 
@@ -228,7 +222,7 @@ fun EvidenceCaptureScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = if (isArmed) StampRed else InkLight
+                            contentColor = if (isArmed) ClayTheme.colors.danger else ClayTheme.colors.ink
                         )
                     ) {
                         Text(if (isArmed) "Cancel Arming" else if (isCaptured) "Re-Capture Snapshot" else "Arm for Snapshot")
@@ -241,9 +235,9 @@ fun EvidenceCaptureScreen(
 
         // 2. 10-Swipe Stream Recorder Card
         SpecimenCard {
-            Text(text = "2. 10-SWIPE EVENT RECORDER (REELS TAB)", style = MaterialTheme.typography.labelSmall, color = InkMutedLight)
+            Text(text = "2. 10-SWIPE EVENT RECORDER (REELS TAB)", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Inspect all AccessibilityEvents per swipe & index consistency.", style = MaterialTheme.typography.bodySmall, color = InkMutedLight)
+            Text(text = "Inspect all AccessibilityEvents per swipe & index consistency.", style = MaterialTheme.typography.bodySmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(12.dp))
 
             val session = state.swipeSession
@@ -258,12 +252,12 @@ fun EvidenceCaptureScreen(
                     Text(
                         text = "Progress: ${state.recordedSwipes} / ${state.targetSwipes} swipes",
                         style = MaterialTheme.typography.titleMedium,
-                        color = InkLight
+                        color = ClayTheme.colors.ink
                     )
                     Text(
                         text = if (isRecording) "Swiping active in Reels..." else if (session != null) "Recording complete" else "Ready to record",
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkMutedLight
+                        color = ClayTheme.colors.inkMuted
                     )
                 }
 
@@ -271,7 +265,7 @@ fun EvidenceCaptureScreen(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = null,
-                        tint = LabGreen,
+                        tint = ClayTheme.colors.success,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -298,7 +292,7 @@ fun EvidenceCaptureScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRecording) StampRed else LabGreen
+                    containerColor = if (isRecording) ClayTheme.colors.danger else ClayTheme.colors.success
                 )
             ) {
                 Icon(
@@ -315,9 +309,9 @@ fun EvidenceCaptureScreen(
 
         // 3. Export & Findings Report Card
         SpecimenCard {
-            Text(text = "3. FINDINGS REPORT & EXPORT", style = MaterialTheme.typography.labelSmall, color = InkMutedLight)
+            Text(text = "3. FINDINGS REPORT & EXPORT", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Export evidence report file to share or review on device.", style = MaterialTheme.typography.bodySmall, color = InkMutedLight)
+            Text(text = "Export evidence report file to share or review on device.", style = MaterialTheme.typography.bodySmall, color = ClayTheme.colors.inkMuted)
             Spacer(modifier = Modifier.height(12.dp))
 
             Button(
@@ -325,7 +319,7 @@ fun EvidenceCaptureScreen(
                     EvidenceCaptureTool.exportAndShare(context)
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = InkLight)
+                colors = ButtonDefaults.buttonColors(containerColor = ClayTheme.colors.ink)
             ) {
                 Icon(
                     imageVector = Icons.Default.Share,
@@ -360,8 +354,8 @@ fun EvidenceCaptureScreen(
                     .fillMaxWidth()
                     .padding(16.dp),
                 shape = RoundedCornerShape(8.dp),
-                color = PaperLight,
-                border = BorderStroke(2.dp, InkLight)
+                color = ClayTheme.colors.background,
+                border = BorderStroke(2.dp, ClayTheme.colors.ink)
             ) {
                 Column(
                     modifier = Modifier
@@ -371,19 +365,19 @@ fun EvidenceCaptureScreen(
                     Text(
                         text = "EVIDENCE REPORT PREVIEW",
                         style = MaterialTheme.typography.titleMedium,
-                        color = InkLight
+                        color = ClayTheme.colors.ink
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = reportText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkLight
+                        color = ClayTheme.colors.ink
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = { showReportDialog = false },
                         modifier = Modifier.align(Alignment.End),
-                        colors = ButtonDefaults.buttonColors(containerColor = InkLight)
+                        colors = ButtonDefaults.buttonColors(containerColor = ClayTheme.colors.ink)
                     ) {
                         Text("Close")
                     }
@@ -404,12 +398,12 @@ private fun InfoRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = InkMutedLight
+            color = ClayTheme.colors.inkMuted
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
-            color = InkLight
+            color = ClayTheme.colors.ink
         )
     }
 }

@@ -36,11 +36,6 @@ import com.brainrotcounter.app.ui.components.InkNavWatchIcon
 import com.brainrotcounter.app.ui.home.HomeScreen
 import com.brainrotcounter.app.ui.stats.StatsScreen
 import com.brainrotcounter.app.ui.settings.SettingsScreen
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperLight
-import com.brainrotcounter.app.ui.theme.SurfaceLight
 import com.brainrotcounter.app.ui.watch.WatchInsteadScreen
 
 enum class AppTab(val label: String) {

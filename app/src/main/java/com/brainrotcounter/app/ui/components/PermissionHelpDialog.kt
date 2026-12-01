@@ -26,10 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.R
 import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.HighlighterYellow
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.util.PermissionChecker
 
@@ -125,7 +121,7 @@ fun PermissionHelpDialog(
                         fontFamily = WorkSansFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = palette.green
+                        color = palette.primaryText
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -164,7 +160,7 @@ fun PermissionHelpDialog(
                     fontFamily = WorkSansFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = palette.green
+                    color = palette.primaryText
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(

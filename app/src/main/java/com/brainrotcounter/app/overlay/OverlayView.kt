@@ -31,30 +31,32 @@ class OverlayView(context: Context) : FrameLayout(context) {
 
     private var currentState: BrainState = BrainState.FRESH
     private var currentCount: Int = 0
+    private var isNightMode: Boolean = false
+    private val pillBackground: GradientDrawable
+    private val stampBackground: GradientDrawable
 
     init {
-        // Soft clay pill background: molded clay gradient (#F2EBDD -> #E3D5BA) + 1dp subtle outline (#2A2620 at 50% alpha)
         val density = resources.displayMetrics.density
         val pillRadius = 24f * density
         val borderWidth = (1f * density).toInt().coerceAtLeast(1)
 
-        val clayPillBackground = GradientDrawable(
+        pillBackground = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(
-                Color.parseColor("#F2EBDD"), // Lighter clay highlight
-                Color.parseColor("#EADFC9"), // Clay card surface
-                Color.parseColor("#E3D5BA")  // Bottom clay shade
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#F1ECFF")
             )
         ).apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = pillRadius
-            setStroke(borderWidth, Color.argb(128, 42, 38, 32)) // 50% alpha ink outline
+            setStroke(borderWidth, Color.parseColor("#D9CFFA"))
         }
 
         containerLayout = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = clayPillBackground
+            background = pillBackground
             setPadding(
                 (10 * density).toInt(),
                 (4 * density).toInt(),
@@ -75,7 +77,7 @@ class OverlayView(context: Context) : FrameLayout(context) {
         // 2. Count Text (Hospital Specimen ticket styling)
         countTextView = TextView(context).apply {
             text = "0"
-            setTextColor(Color.parseColor("#2A2620"))
+            setTextColor(Color.parseColor("#1F1747"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
             val params = LinearLayout.LayoutParams(
@@ -90,7 +92,7 @@ class OverlayView(context: Context) : FrameLayout(context) {
         // 3. Estimated Badge (Shown when time fallback counting is active)
         estimatedBadgeView = TextView(context).apply {
             text = "EST."
-            setTextColor(Color.parseColor("#6B6357"))
+            setTextColor(Color.parseColor("#5E5588"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
             setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
             visibility = View.GONE
@@ -104,18 +106,18 @@ class OverlayView(context: Context) : FrameLayout(context) {
         }
 
         // 4. Status Stamp Badge (Hidden by default, pops on state downgrade or milestone)
+        stampBackground = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 4f * density
+            setColor(Color.parseColor("#F1ECFF"))
+            setStroke((1 * density).toInt().coerceAtLeast(1), Color.parseColor("#C42B42"))
+        }
         stampBadgeView = TextView(context).apply {
             visibility = View.GONE
-            setTextColor(Color.parseColor("#C2402F"))
+            setTextColor(Color.parseColor("#C42B42"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
-            val badgeBg = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 4f * density
-                setColor(Color.parseColor("#F5E0DC"))
-                setStroke((1 * density).toInt(), Color.parseColor("#C2402F"))
-            }
-            background = badgeBg
+            background = stampBackground
             setPadding((4 * density).toInt(), (1 * density).toInt(), (4 * density).toInt(), (1 * density).toInt())
             val badgeParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -207,6 +209,40 @@ class OverlayView(context: Context) : FrameLayout(context) {
 
     fun setOverlayOpacity(opacity: Float) {
         containerLayout.alpha = opacity.coerceIn(0.2f, 1.0f)
+    }
+
+    fun setNightMode(night: Boolean) {
+        if (isNightMode == night) return
+        isNightMode = night
+        brainView.setNightMode(night)
+
+        val density = resources.displayMetrics.density
+        val borderWidth = (1f * density).toInt().coerceAtLeast(1)
+        if (night) {
+            pillBackground.colors = intArrayOf(
+                Color.parseColor("#1A1433"),
+                Color.parseColor("#1A1433"),
+                Color.parseColor("#241C45")
+            )
+            pillBackground.setStroke(borderWidth, Color.parseColor("#2E2557"))
+            countTextView.setTextColor(Color.parseColor("#F4F0FF"))
+            estimatedBadgeView.setTextColor(Color.parseColor("#B3A9D6"))
+            stampBadgeView.setTextColor(Color.parseColor("#FF5C7A"))
+            stampBackground.setColor(Color.parseColor("#241C45"))
+            stampBackground.setStroke(borderWidth, Color.parseColor("#FF5C7A"))
+        } else {
+            pillBackground.colors = intArrayOf(
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#F1ECFF")
+            )
+            pillBackground.setStroke(borderWidth, Color.parseColor("#D9CFFA"))
+            countTextView.setTextColor(Color.parseColor("#1F1747"))
+            estimatedBadgeView.setTextColor(Color.parseColor("#5E5588"))
+            stampBadgeView.setTextColor(Color.parseColor("#C42B42"))
+            stampBackground.setColor(Color.parseColor("#F1ECFF"))
+            stampBackground.setStroke(borderWidth, Color.parseColor("#C42B42"))
+        }
     }
 
     fun setBrainSize(sizeDp: Int) {

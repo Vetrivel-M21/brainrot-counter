@@ -37,15 +37,12 @@ import com.brainrotcounter.app.ui.components.ClayDialog
 import com.brainrotcounter.app.ui.components.ClayRadioButton
 import com.brainrotcounter.app.ui.components.ClaySecondaryButton
 import com.brainrotcounter.app.ui.components.ClaySlider
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brainrotcounter.app.ui.components.ClayChip
 import com.brainrotcounter.app.ui.components.ClaySwitch
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
+import com.brainrotcounter.app.ui.theme.isNightThemeMode
 import com.brainrotcounter.app.util.IntentHelper
 import kotlinx.coroutines.launch
 
@@ -77,6 +74,8 @@ fun SettingsScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showCalibrationDialog by remember { mutableStateOf(false) }
     var showPermissionHelpDialog by remember { mutableStateOf(false) }
+    val themeMode by settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = "LIGHT")
+    val isNightMode = isNightThemeMode(themeMode)
     val scrollState = rememberScrollState()
 
     Column(
@@ -97,6 +96,44 @@ fun SettingsScreen(
             color = ClayTheme.colors.ink,
             modifier = Modifier.semantics { heading() }
         )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Appearance Mode Selector (Light / Night)
+        ClayCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "APPEARANCE",
+                style = ClayTheme.typography.dossierTag,
+                color = ClayTheme.colors.inkMuted,
+                modifier = Modifier.semantics { heading() }
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ClayChip(
+                    label = "Light",
+                    selected = !isNightMode,
+                    onClick = { scope.launch { settingsStore.setThemeMode("LIGHT") } },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics {
+                            stateDescription = if (!isNightMode) "Selected" else "Not selected"
+                        }
+                )
+                ClayChip(
+                    label = "Night",
+                    selected = isNightMode,
+                    onClick = { scope.launch { settingsStore.setThemeMode("NIGHT") } },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics {
+                            stateDescription = if (isNightMode) "Selected" else "Not selected"
+                        }
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
         // Banking & Payment Safety (UPI / Google Pay) Clay Card
@@ -250,7 +287,7 @@ fun SettingsScreen(
                             DetectionMode.TIME_ONLY -> "Time Only (1 reel per 20 seconds)"
                         },
                         style = ClayTheme.typography.bodySmall,
-                        color = if (currentMode == mode) LabGreen else ClayTheme.colors.ink
+                        color = if (currentMode == mode) ClayTheme.colors.primaryText else ClayTheme.colors.ink
                     )
                 }
             }
@@ -307,7 +344,7 @@ fun SettingsScreen(
                     Text(
                         text = "OEM BATTERY & AUTOSTART GUIDE",
                         style = ClayTheme.typography.dossierTag,
-                        color = ClayTheme.colors.greenText
+                        color = ClayTheme.colors.primaryText
                     )
                     Text(
                         text = "Prevent background termination on Samsung, Xiaomi, etc.",
@@ -318,7 +355,7 @@ fun SettingsScreen(
                 Text(
                     text = "OPEN →",
                     style = ClayTheme.typography.badgeLabel,
-                    color = ClayTheme.colors.greenText
+                    color = ClayTheme.colors.primaryText
                 )
             }
         }
@@ -340,7 +377,7 @@ fun SettingsScreen(
                     Text(
                         text = "SPECIMEN COLLECTION",
                         style = ClayTheme.typography.dossierTag,
-                        color = ClayTheme.colors.greenText
+                        color = ClayTheme.colors.primaryText
                     )
                     Text(
                         text = "Inspect earned milestone stamps and laboratory protocols.",
@@ -351,7 +388,7 @@ fun SettingsScreen(
                 Text(
                     text = "VIEW →",
                     style = ClayTheme.typography.badgeLabel,
-                    color = ClayTheme.colors.greenText
+                    color = ClayTheme.colors.primaryText
                 )
             }
         }
@@ -373,7 +410,7 @@ fun SettingsScreen(
                     Text(
                         text = "PERMISSION HELP",
                         style = ClayTheme.typography.dossierTag,
-                        color = ClayTheme.colors.greenText
+                        color = ClayTheme.colors.primaryText
                     )
                     Text(
                         text = "Animated interactive setup guides for Accessibility, Overlay, Battery, and Restricted settings.",
@@ -384,7 +421,7 @@ fun SettingsScreen(
                 Text(
                     text = "GUIDE →",
                     style = ClayTheme.typography.badgeLabel,
-                    color = ClayTheme.colors.greenText
+                    color = ClayTheme.colors.primaryText
                 )
             }
         }
@@ -454,7 +491,7 @@ fun SettingsScreen(
                 Text(
                     text = "Offline Only ↗",
                     style = ClayTheme.typography.dossierTag,
-                    color = ClayTheme.colors.greenText
+                    color = ClayTheme.colors.primaryText
                 )
             }
         }
@@ -465,7 +502,7 @@ fun SettingsScreen(
                 Text(
                     text = "DIAGNOSTIC EVIDENCE LAB (DEBUG)",
                     style = ClayTheme.typography.dossierTag,
-                    color = ClayTheme.colors.stampRedText
+                    color = ClayTheme.colors.dangerText
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(

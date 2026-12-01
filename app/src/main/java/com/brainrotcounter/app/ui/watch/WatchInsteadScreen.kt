@@ -30,12 +30,6 @@ import com.brainrotcounter.app.ui.components.CategoryIconType
 import com.brainrotcounter.app.ui.components.CategoryInkIcon
 import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.LabTabPosition
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.util.IntentHelper
 
 data class PrescriptionCategory(
@@ -151,7 +145,7 @@ private fun PrescriptionSlipClayCard(
             Text(
                 text = "DISPENSE ↗",
                 style = ClayTheme.typography.badgeLabel,
-                color = ClayTheme.colors.greenText
+                color = ClayTheme.colors.primaryText
             )
         }
     }

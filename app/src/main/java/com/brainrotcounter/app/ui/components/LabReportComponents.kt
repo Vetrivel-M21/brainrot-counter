@@ -28,11 +28,6 @@ import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.theme.ClayTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperLight
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.SurfaceLight
 
 /**
  * Specimen report card with warm paper background, 1.5dp ink border, and hard offset shadow.
@@ -70,7 +65,7 @@ fun SpecimenCard(
 fun StampBadge(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = StampRed,
+    color: Color = ClayTheme.colors.dangerText,
     rotation: Float = -2.5f
 ) {
     Box(
@@ -97,7 +92,7 @@ fun StampBadge(
 fun HealthRuler(
     healthPercent: Int,
     modifier: Modifier = Modifier,
-    barColor: Color = LabGreen
+    barColor: Color = ClayTheme.colors.primary
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(

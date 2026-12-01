@@ -53,12 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.HighlighterYellow
-import com.brainrotcounter.app.ui.theme.InkOutline
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.StampRed
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import kotlinx.coroutines.delay
 
@@ -122,7 +116,7 @@ fun PermissionGuide(
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 letterSpacing = 1.sp,
-                color = palette.green
+                color = palette.primary
             )
             Text(
                 text = stepData.title,
@@ -199,7 +193,7 @@ fun PermissionGuide(
                             modifier = Modifier
                                 .size(if (isSelected) 10.dp else 7.dp)
                                 .clip(CircleShape)
-                                .background(if (isSelected) palette.green else palette.inkMuted.copy(alpha = 0.35f))
+                                .background(if (isSelected) palette.primary else palette.inkMuted.copy(alpha = 0.35f))
                                 .clickable {
                                     isAutoPlaying = false
                                     currentStep = index
@@ -273,7 +267,7 @@ private fun StaticStepCardsView(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(if (isCurrent) palette.green else palette.inkMuted.copy(alpha = 0.2f)),
+                            .background(if (isCurrent) palette.primary else palette.inkMuted.copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -550,18 +544,18 @@ private fun OverlayMockScreen(step: Int) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(palette.green.copy(alpha = 0.15f))
-                            .border(2.dp, palette.green, RoundedCornerShape(12.dp))
+                            .background(palette.success.copy(alpha = 0.15f))
+                            .border(2.dp, palette.success, RoundedCornerShape(12.dp))
                             .padding(horizontal = 14.dp, vertical = 8.dp)
                     ) {
-                        InkCheckIcon(modifier = Modifier.size(24.dp), tint = palette.green)
+                        InkCheckIcon(modifier = Modifier.size(24.dp), tint = palette.success)
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "PERMISSION GRANTED",
                             fontFamily = FredokaFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
-                            color = palette.green
+                            color = palette.successText
                         )
                     }
                 }
@@ -658,7 +652,7 @@ private fun RestrictedSettingsMockScreen(step: Int) {
                 modifier = Modifier
                     .size(24.dp)
                     .clip(CircleShape)
-                    .background(if (step == 0) HighlighterYellow.copy(alpha = 0.5f) else Color.Transparent),
+                    .background(if (step == 0) palette.highlighter.copy(alpha = 0.5f) else Color.Transparent),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -694,7 +688,7 @@ private fun RestrictedSettingsMockScreen(step: Int) {
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(palette.cardPrimary)
-                        .border(1.5.dp, palette.green, RoundedCornerShape(8.dp))
+                        .border(1.5.dp, palette.primary, RoundedCornerShape(8.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Row(
@@ -747,7 +741,7 @@ private fun MockSettingRow(
             .background(if (isTarget) palette.cardSecondary else palette.cardPrimary.copy(alpha = 0.5f))
             .border(
                 width = if (isTarget) 1.5.dp else 0.5.dp,
-                color = if (isTarget) palette.green else palette.outline.copy(alpha = 0.2f),
+                color = if (isTarget) palette.primary else palette.outline.copy(alpha = 0.2f),
                 shape = RoundedCornerShape(8.dp)
             )
             .padding(horizontal = 8.dp, vertical = 6.dp)
@@ -802,7 +796,7 @@ private fun MockToggleRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(palette.cardSecondary)
-            .border(1.5.dp, palette.green, RoundedCornerShape(8.dp))
+            .border(1.5.dp, palette.primary, RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
         Row(
@@ -825,7 +819,7 @@ private fun MockToggleRow(
                     modifier = Modifier
                         .size(width = 38.dp, height = 20.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isOn) palette.green else palette.inkMuted.copy(alpha = 0.35f))
+                        .background(if (isOn) palette.primary else palette.inkMuted.copy(alpha = 0.35f))
                         .padding(2.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
@@ -863,7 +857,7 @@ private fun MockRadioRow(
             .background(if (isSelected) palette.cardSecondary else palette.cardPrimary.copy(alpha = 0.4f))
             .border(
                 width = if (isSelected) 1.5.dp else 0.5.dp,
-                color = if (isSelected) palette.green else palette.outline.copy(alpha = 0.2f),
+                color = if (isSelected) palette.primary else palette.outline.copy(alpha = 0.2f),
                 shape = RoundedCornerShape(8.dp)
             )
             .padding(horizontal = 8.dp, vertical = 5.dp)
@@ -894,7 +888,7 @@ private fun MockRadioRow(
                 modifier = Modifier
                     .size(16.dp)
                     .clip(CircleShape)
-                    .border(1.5.dp, if (isSelected) palette.green else palette.inkMuted, CircleShape),
+                    .border(1.5.dp, if (isSelected) palette.primary else palette.inkMuted, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (isSelected) {
@@ -902,7 +896,7 @@ private fun MockRadioRow(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(palette.green)
+                            .background(palette.primary)
                     )
                 }
             }
@@ -963,7 +957,7 @@ private fun MockConfirmDialog(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(palette.green)
+                        .background(palette.primary)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -992,7 +986,7 @@ private fun PulsingTapMarker(
     tint: Color? = null
 ) {
     val palette = ClayTheme.colors
-    val markerColor = tint ?: palette.green
+    val markerColor = tint ?: palette.primary
 
     // Infinite gentle pulse under 2 Hz (period 1000 ms = 1 Hz)
     val infiniteTransition = rememberInfiniteTransition(label = "PulsingRingTransition")

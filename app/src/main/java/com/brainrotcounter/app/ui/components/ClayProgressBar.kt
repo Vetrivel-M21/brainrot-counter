@@ -1,5 +1,7 @@
 package com.brainrotcounter.app.ui.components
 
+import android.graphics.BlurMaskFilter
+import android.graphics.Paint
 import com.brainrotcounter.app.ui.theme.ClayTheme
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -22,15 +25,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 import com.brainrotcounter.app.ui.theme.clayHighlight
@@ -44,17 +46,26 @@ import com.brainrotcounter.app.ui.theme.clayHighlight
 fun ClayProgressBar(
     progress: Float, // 0.0f .. 1.0f
     modifier: Modifier = Modifier,
-    fillColor: Color = ClayTheme.colors.green,
+    fillColor: Color = ClayTheme.colors.primary,
     trackColor: Color = ClayTheme.colors.cardSecondary,
     height: Dp = 16.dp,
     cornerRadius: Dp = height / 2
 ) {
+    val palette = ClayTheme.colors
     val springFloat = rememberClaySpring<Float>(dampingRatio = 0.70f)
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = springFloat,
         label = "clayProgress"
     )
+    val nightGlowPaint = remember(fillColor, palette.isDark) {
+        if (palette.isDark) {
+            Paint().apply {
+                isAntiAlias = true
+                color = fillColor.copy(alpha = 0.25f).toArgb()
+            }
+        } else null
+    }
 
     Box(
         modifier = modifier
@@ -65,7 +76,11 @@ fun ClayProgressBar(
                 color = trackColor,
                 cornerRadius = cornerRadius,
                 isDebossed = true,
-                shadowColor = ClayTheme.colors.shadowColor
+                shadowColor = palette.shadowColor,
+                isDark = palette.isDark,
+                hairlineColor = palette.hairline,
+                clayEdgeColor = palette.clayEdge,
+                cardSecondaryColor = palette.cardSecondary
             )
     ) {
         Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
@@ -75,6 +90,20 @@ fun ClayProgressBar(
             val radiusPx = cornerRadius.toPx()
 
             if (fillWidth > 2f) {
+                if (nightGlowPaint != null) {
+                    nightGlowPaint.maskFilter = BlurMaskFilter(12.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+                    drawIntoCanvas { canvas ->
+                        canvas.nativeCanvas.drawRoundRect(
+                            0f,
+                            0f,
+                            fillWidth,
+                            totalHeight,
+                            radiusPx,
+                            radiusPx,
+                            nightGlowPaint
+                        )
+                    }
+                }
                 // 1. Base Fill
                 val fillHighlight = fillColor.clayHighlight(0.14f)
                 val fillBrush = Brush.verticalGradient(
@@ -123,8 +152,13 @@ fun ClayProgressBar(
 fun ClayIntegrityBar(
     healthPercent: Int,
     modifier: Modifier = Modifier,
-    barColor: Color = LabGreen
+    barColor: Color = ClayTheme.colors.primary
 ) {
+    val textColor = if (barColor == ClayTheme.colors.primary) {
+        ClayTheme.colors.primaryText
+    } else {
+        barColor
+    }
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -144,7 +178,7 @@ fun ClayIntegrityBar(
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
-                color = barColor
+                color = textColor
             )
         }
 

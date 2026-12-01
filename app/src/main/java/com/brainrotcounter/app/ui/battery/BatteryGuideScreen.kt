@@ -24,10 +24,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.brainrotcounter.app.ui.components.SpecimenCard
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperLight
 import com.brainrotcounter.app.util.PermissionChecker
 
 @Composable
@@ -60,17 +56,17 @@ fun BatteryGuideScreen() {
 
         Button(
             onClick = { PermissionChecker.openBatterySettings(context) },
-            colors = ButtonDefaults.buttonColors(containerColor = LabGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = ClayTheme.colors.primary),
             shape = RoundedCornerShape(4.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
-            Text(text = "OPEN BATTERY OPTIMIZATION SETTINGS", style = MaterialTheme.typography.labelSmall, color = PaperLight)
+            Text(text = "OPEN BATTERY OPTIMIZATION SETTINGS", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.onPrimary)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         SpecimenCard {
-            Text(text = "XIAOMI / REDMI / POCO (MIUI & HyperOS)", style = MaterialTheme.typography.labelSmall, color = LabGreen)
+            Text(text = "XIAOMI / REDMI / POCO (MIUI & HyperOS)", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.primaryText)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "1. Go to Settings > Apps > Manage Apps > BrainRot Counter.\n2. Enable 'Autostart'.\n3. Set Battery Saver to 'No restrictions'.",
@@ -82,7 +78,7 @@ fun BatteryGuideScreen() {
         Spacer(modifier = Modifier.height(12.dp))
 
         SpecimenCard {
-            Text(text = "SAMSUNG (One UI)", style = MaterialTheme.typography.labelSmall, color = LabGreen)
+            Text(text = "SAMSUNG (One UI)", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.primaryText)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "1. Go to Settings > Battery > Background usage limits.\n2. Add BrainRot Counter to 'Never sleeping apps'.",
@@ -94,7 +90,7 @@ fun BatteryGuideScreen() {
         Spacer(modifier = Modifier.height(12.dp))
 
         SpecimenCard {
-            Text(text = "OPPO / REALME (ColorOS & Realme UI)", style = MaterialTheme.typography.labelSmall, color = LabGreen)
+            Text(text = "OPPO / REALME (ColorOS & Realme UI)", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.primaryText)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "1. Go to Settings > Battery > More battery settings > App battery management.\n2. Select BrainRot Counter and enable 'Allow background activity'.",
@@ -106,7 +102,7 @@ fun BatteryGuideScreen() {
         Spacer(modifier = Modifier.height(12.dp))
 
         SpecimenCard {
-            Text(text = "VIVO / IQOO (Funtouch OS)", style = MaterialTheme.typography.labelSmall, color = LabGreen)
+            Text(text = "VIVO / IQOO (Funtouch OS)", style = MaterialTheme.typography.labelSmall, color = ClayTheme.colors.primaryText)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "1. Go to Settings > Battery > Background power consumption management.\n2. Allow high background power usage for BrainRot Counter.",

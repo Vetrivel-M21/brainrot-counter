@@ -96,7 +96,7 @@ object BrainRenderer {
 
     private val pupilPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#2A2620") // Ink pupil
+        color = 0xFF1F1747.toInt() // Ink pupil
     }
 
     private val eyeHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -124,6 +124,28 @@ object BrainRenderer {
     private val featurePath = Path()
     private val scratchRect = RectF()
 
+    private var activeRottenColor: Int = 0xFF6F9E1F.toInt()
+
+    private fun brainColorFor(state: BrainState, isNight: Boolean): Int {
+        return if (isNight) {
+            when (state) {
+                BrainState.FRESH -> 0xFFFF6FA5.toInt()
+                BrainState.TIRED -> 0xFFFFC93D.toInt()
+                BrainState.FOGGY -> 0xFF7F9BFF.toInt()
+                BrainState.ROTTEN -> 0xFF9FB52B.toInt()
+                BrainState.ZOMBIE -> 0xFFE0485E.toInt()
+            }
+        } else {
+            when (state) {
+                BrainState.FRESH -> 0xFFFF8FB1.toInt()
+                BrainState.TIRED -> 0xFFFFC857.toInt()
+                BrainState.FOGGY -> 0xFF93AEE8.toInt()
+                BrainState.ROTTEN -> 0xFF6F9E1F.toInt()
+                BrainState.ZOMBIE -> 0xFFB5303A.toInt()
+            }
+        }
+    }
+
     /**
      * Primary entry point for drawing the clay brain mascot.
      */
@@ -138,13 +160,14 @@ object BrainRenderer {
     ) {
         if (width <= 0f || height <= 0f) return
 
-        val baseColor = state.tintHex.toInt()
+        activeRottenColor = if (isNight) 0xFF9FB52B.toInt() else 0xFF6F9E1F.toInt()
+        val baseColor = brainColorFor(state, isNight)
         val highlightColor = tintHighlight(baseColor, 0.14f)
         val shadeColor = tintShade(baseColor, 0.12f)
-        val inkDarkColor = if (isNight) Color.parseColor("#EADFC9") else Color.parseColor("#2A2620")
+        val inkDarkColor = if (isNight) 0xFFF4F0FF.toInt() else 0xFF1F1747.toInt()
 
-        // Subtle 50% alpha contour outline (no harsh pure black borders)
-        thinContourPaint.color = Color.argb(125, Color.red(inkDarkColor), Color.green(inkDarkColor), Color.blue(inkDarkColor))
+        // High-definition ink contour (~220 alpha) so the brain is clear on white & dark surfaces
+        thinContourPaint.color = Color.argb(220, Color.red(inkDarkColor), Color.green(inkDarkColor), Color.blue(inkDarkColor))
         val strokeWidth = (1.4f * (width / 120f).coerceIn(0.8f, 2.0f)).coerceAtLeast(1.0f)
         thinContourPaint.strokeWidth = strokeWidth
 
@@ -746,7 +769,7 @@ object BrainRenderer {
         featurePath.lineTo(cx + radius, cy)
         featurePath.close()
 
-        accessoryFillPaint.color = Color.parseColor("#8DB24A") // Rotten clay green
+        accessoryFillPaint.color = activeRottenColor
         canvas.drawPath(featurePath, accessoryFillPaint)
         canvas.drawPath(featurePath, thinContourPaint)
 

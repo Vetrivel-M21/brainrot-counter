@@ -61,14 +61,7 @@ import com.brainrotcounter.app.ui.components.PermissionGuideType
 import com.brainrotcounter.app.ui.components.StampBadge
 import com.brainrotcounter.app.ui.limit.SetDailyLimitContent
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.ClayTired
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.HighlighterYellow
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.util.PermissionChecker
 import com.brainrotcounter.app.util.ServiceStatus
@@ -203,7 +196,7 @@ private fun WelcomePage(
             Text(
                 text = "LABORATORY SPECIMEN LOG",
                 style = ClayTheme.typography.dossierTag,
-                color = LabGreen
+                color = ClayTheme.colors.primaryText
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -388,7 +381,7 @@ private fun PermissionSetupPage(
             Text(
                 text = "RESTRICTED SETTINGS",
                 style = ClayTheme.typography.dossierTag,
-                color = palette.green
+                color = palette.primaryText
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -420,7 +413,7 @@ private fun PermissionSetupPage(
             Text(
                 text = "BACKGROUND BATTERY USAGE",
                 style = ClayTheme.typography.dossierTag,
-                color = palette.green
+                color = palette.primaryText
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -452,7 +445,7 @@ private fun PermissionSetupPage(
             Text(
                 text = "ACCESSIBILITY SERVICE",
                 style = ClayTheme.typography.dossierTag,
-                color = palette.green
+                color = palette.primaryText
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -565,7 +558,7 @@ private fun PermissionSetupPage(
                 Text(
                     text = "DEVICE NAVIGATION PATH:",
                     style = ClayTheme.typography.dossierTag,
-                    color = palette.green
+                    color = palette.primaryText
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
@@ -598,7 +591,7 @@ private fun PermissionSetupPage(
                             Text(
                                 text = "SIDELOADED INSTALL NOTICE",
                                 style = ClayTheme.typography.dossierTag,
-                                color = StampRed
+                                color = palette.dangerText
                             )
                             Text(
                                 text = "If accessibility switch is greyed out, tap three dots (⋮) in App Info > Allow restricted settings.",
@@ -609,7 +602,7 @@ private fun PermissionSetupPage(
                         Text(
                             text = "STEPS →",
                             style = ClayTheme.typography.badgeLabel,
-                            color = palette.green
+                            color = palette.primaryText
                         )
                     }
                 }
@@ -644,7 +637,7 @@ private fun PermissionSetupPage(
                 Text(
                     text = "BANKING & PAYMENT SAFETY",
                     style = ClayTheme.typography.dossierTag,
-                    color = palette.green
+                    color = palette.primaryText
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
@@ -659,7 +652,7 @@ private fun PermissionSetupPage(
                 Text(
                     text = "DISPLAY PERMISSION",
                     style = ClayTheme.typography.dossierTag,
-                    color = palette.green
+                    color = palette.primaryText
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
@@ -672,7 +665,7 @@ private fun PermissionSetupPage(
                         style = ClayTheme.typography.screenTitle.copy(fontSize = 24.sp),
                         color = palette.ink
                     )
-                    StampBadge(text = "TRACKING ACTIVE", color = palette.green)
+                    StampBadge(text = "TRACKING ACTIVE", color = palette.successText)
                 }
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -711,7 +704,7 @@ private fun PermissionSetupPage(
                             Text(
                                 text = "BATTERY OPTIMIZATION TIP",
                                 style = ClayTheme.typography.dossierTag,
-                                color = palette.green
+                                color = palette.primaryText
                             )
                             Text(
                                 text = "Choose 'Unrestricted' battery usage in App Info to keep the companion alive.",
@@ -722,7 +715,7 @@ private fun PermissionSetupPage(
                         Text(
                             text = "GUIDE →",
                             style = ClayTheme.typography.badgeLabel,
-                            color = palette.green
+                            color = palette.primaryText
                         )
                     }
                 }
@@ -753,7 +746,7 @@ private fun PermissionSetupPage(
                     Text(
                         text = "BANKING & PAYMENT SAFETY",
                         style = ClayTheme.typography.dossierTag,
-                        color = palette.green
+                        color = palette.primaryText
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -769,7 +762,7 @@ private fun PermissionSetupPage(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    StampBadge(text = "OBSERVATION READY", color = palette.green)
+                    StampBadge(text = "OBSERVATION READY", color = palette.successText)
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Laboratory Companion Active",

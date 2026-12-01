@@ -44,16 +44,9 @@ import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.PermissionGuide
 import com.brainrotcounter.app.ui.components.PermissionGuideType
-import com.brainrotcounter.app.ui.theme.BackgroundNight
 import com.brainrotcounter.app.ui.theme.BrainRotTheme
+import com.brainrotcounter.app.ui.theme.ClayTheme
 import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkOutline
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.TextNight
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 
 enum class GuideViewportWidth(val title: String, val widthDp: Dp?) {
@@ -81,10 +74,10 @@ fun PermissionGuidePreviewScreen(
     var is200FontScale by remember { mutableStateOf(false) }
     var isReduceMotion by remember { mutableStateOf(false) }
 
-    val bgColor = if (isNightTheme) BackgroundNight else PaperBackground
-    val textColor = if (isNightTheme) TextNight else InkText
-
     BrainRotTheme(darkTheme = isNightTheme) {
+        val palette = ClayTheme.colors
+        val bgColor = palette.background
+        val textColor = palette.ink
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -100,7 +93,7 @@ fun PermissionGuidePreviewScreen(
                                 text = "Interactive Animated Mock Phone",
                                 fontFamily = WorkSansFontFamily,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isNightTheme) TextNight.copy(alpha = 0.6f) else InkTextMuted
+                                color = palette.inkMuted
                             )
                         }
                     },
@@ -119,8 +112,8 @@ fun PermissionGuidePreviewScreen(
                             onClick = { isNightTheme = !isNightTheme },
                             label = { Text(if (isNightTheme) "Night" else "Light", fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = StampRed,
-                                selectedLabelColor = Color.White
+                                selectedContainerColor = palette.primary,
+                                selectedLabelColor = palette.onPrimary
                             )
                         )
                     },
@@ -193,8 +186,8 @@ fun PermissionGuidePreviewScreen(
                                     onClick = { is200FontScale = !is200FontScale },
                                     label = { Text(if (is200FontScale) "Aa 200%" else "Aa 100%", fontSize = 12.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = LabGreen,
-                                        selectedLabelColor = Color.White
+                                        selectedContainerColor = palette.primary,
+                                        selectedLabelColor = palette.onPrimary
                                     )
                                 )
                             }
@@ -211,7 +204,7 @@ fun PermissionGuidePreviewScreen(
                         val contentModifier = if (selectedWidth.widthDp != null) {
                             Modifier
                                 .width(selectedWidth.widthDp!!)
-                                .border(1.dp, InkOutline.copy(alpha = 0.25f))
+                                .border(1.dp, palette.outline.copy(alpha = 0.25f))
                         } else {
                             Modifier.fillMaxWidth()
                         }

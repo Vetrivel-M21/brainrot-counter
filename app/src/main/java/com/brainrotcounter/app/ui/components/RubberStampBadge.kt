@@ -23,10 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.domain.SpecimenRank
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.StampRed
 
 /**
  * Rubber Stamp Badge (slightly rotated, e.g. -4 deg, stamped laboratory ink aesthetic)
@@ -39,8 +35,8 @@ fun RubberStampBadge(
     rotation: Float = -4f
 ) {
     val stampColor = when (rank) {
-        SpecimenRank.CHIEF_PATHOLOGIST -> ClayTheme.colors.green
-        SpecimenRank.SENIOR_INVESTIGATOR -> ClayTheme.colors.green
+        SpecimenRank.CHIEF_PATHOLOGIST -> ClayTheme.colors.primaryText
+        SpecimenRank.SENIOR_INVESTIGATOR -> ClayTheme.colors.primaryText
         SpecimenRank.STAFF_SCIENTIST -> ClayTheme.colors.ink
         SpecimenRank.RESEARCH_ASSISTANT -> ClayTheme.colors.ink
         SpecimenRank.LAB_INTERN -> ClayTheme.colors.inkMuted

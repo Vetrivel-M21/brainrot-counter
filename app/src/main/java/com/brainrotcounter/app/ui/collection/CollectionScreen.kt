@@ -68,17 +68,6 @@ import com.brainrotcounter.app.ui.components.InkCheckIcon
 import com.brainrotcounter.app.ui.components.InkLockIcon
 import com.brainrotcounter.app.ui.components.RubberStampBadge
 import com.brainrotcounter.app.ui.theme.ClayTheme
-import com.brainrotcounter.app.ui.theme.ClayCardPrimary
-import com.brainrotcounter.app.ui.theme.ClayCardSecondary
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.LineLight
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.StampRed
 import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 import com.brainrotcounter.app.ui.theme.clay
 import kotlinx.coroutines.flow.flowOf
@@ -223,7 +212,7 @@ fun CollectionScreen(
                     Text(
                         text = nextGoalLine,
                         style = ClayTheme.typography.cardSubtitle.copy(fontWeight = FontWeight.SemiBold),
-                        color = ClayTheme.colors.greenText
+                        color = ClayTheme.colors.primaryText
                     )
                 }
 
@@ -235,6 +224,7 @@ fun CollectionScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     val ringTrackColor = ClayTheme.colors.outline
+                    val ringFillColor = ClayTheme.colors.primary
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val strokeW = 7.dp.toPx()
                         val diameter = size.minDimension - strokeW
@@ -254,7 +244,7 @@ fun CollectionScreen(
                         )
                         // Active Arc
                         drawArc(
-                            color = LabGreen,
+                            color = ringFillColor,
                             startAngle = -90f,
                             sweepAngle = progressFraction * 360f,
                             useCenter = false,
@@ -380,14 +370,19 @@ fun CollectionScreen(
                         .size(72.dp)
                         .clay(
                             elevation = if (isUnlocked) 6.dp else (-2).dp,
-                            color = if (isUnlocked) LabGreen.copy(alpha = 0.15f) else ClayTheme.colors.cardSecondary,
-                            cornerRadius = 20.dp
+                            color = if (isUnlocked) ClayTheme.colors.success.copy(alpha = 0.15f) else ClayTheme.colors.cardSecondary,
+                            cornerRadius = 20.dp,
+                            isDark = ClayTheme.colors.isDark,
+                            hairlineColor = ClayTheme.colors.hairline,
+                            clayEdgeColor = ClayTheme.colors.clayEdge,
+                            cardSecondaryColor = ClayTheme.colors.cardSecondary,
+                            shadowColor = ClayTheme.colors.shadowColor
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     AchievementInkIcon(
                         iconKey = ach.iconKey,
-                        tint = if (isUnlocked) LabGreen else ClayTheme.colors.inkMuted,
+                        tint = if (isUnlocked) ClayTheme.colors.success else ClayTheme.colors.inkMuted,
                         size = 36.dp
                     )
                 }
@@ -408,7 +403,7 @@ fun CollectionScreen(
                     Text(
                         text = if (isUnlocked) "UNLOCKED ($unlockDateStr)" else "LOCKED (${progress.current} / ${progress.target})",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                        color = if (isUnlocked) LabGreen else ClayTheme.colors.inkMuted
+                        color = if (isUnlocked) ClayTheme.colors.successText else ClayTheme.colors.inkMuted
                     )
                 }
 
@@ -445,7 +440,7 @@ fun CollectionScreen(
                         Text(
                             text = "${progress.current} / ${progress.target}",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                            color = if (isUnlocked) LabGreen else ClayTheme.colors.ink
+                            color = if (isUnlocked) ClayTheme.colors.successText else ClayTheme.colors.ink
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -459,7 +454,7 @@ fun CollectionScreen(
                             modifier = Modifier
                                 .fillMaxWidth(progress.progressFraction)
                                 .height(8.dp)
-                                .background(if (isUnlocked) LabGreen else ClayTheme.colors.inkMuted, RoundedCornerShape(4.dp))
+                                .background(if (isUnlocked) ClayTheme.colors.success else ClayTheme.colors.inkMuted, RoundedCornerShape(4.dp))
                         )
                     }
                 }
@@ -562,23 +557,26 @@ fun AchievementCollectionTile(
     val isUnlocked = progress.unlocked
     val isUnseen = isUnlocked && !progress.isSeen
 
-    // Stamp slam scale animation: 1.4 down to 1.0 with a quick bounce
-    val stampScale = remember { Animatable(if (isUnseen && !reducedMotion) 1.4f else 1f) }
+    // Subtle clay stamp bounce animation: 0.92 -> 1.02 -> 1.0 (never overflows grid bounds)
+    val stampScale = remember { Animatable(1f) }
 
     LaunchedEffect(isUnseen, reducedMotion) {
         if (isUnseen && !reducedMotion) {
-            // Slam 1.4 -> 0.95 -> 1.0 in 220ms
+            stampScale.snapTo(0.92f)
             stampScale.animateTo(
-                targetValue = 0.95f,
-                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing)
+                targetValue = 1.02f,
+                animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing)
             )
             stampScale.animateTo(
                 targetValue = 1.0f,
-                animationSpec = tween(durationMillis = 60, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 80, easing = FastOutSlowInEasing)
             )
             onSeenAnimationDone()
-        } else if (isUnseen) {
-            onSeenAnimationDone()
+        } else {
+            stampScale.snapTo(1.0f)
+            if (isUnseen) {
+                onSeenAnimationDone()
+            }
         }
     }
 
@@ -622,18 +620,23 @@ fun AchievementCollectionTile(
                         .size(56.dp)
                         .clay(
                             elevation = if (isUnlocked) 5.dp else (-2).dp,
-                            color = if (isUnlocked) LabGreen.copy(alpha = 0.16f) else ClayTheme.colors.cardSecondary,
-                            cornerRadius = 16.dp
+                            color = if (isUnlocked) ClayTheme.colors.success.copy(alpha = 0.16f) else ClayTheme.colors.cardSecondary,
+                            cornerRadius = 16.dp,
+                            isDark = ClayTheme.colors.isDark,
+                            hairlineColor = ClayTheme.colors.hairline,
+                            clayEdgeColor = ClayTheme.colors.clayEdge,
+                            cardSecondaryColor = ClayTheme.colors.cardSecondary,
+                            shadowColor = ClayTheme.colors.shadowColor
                         )
                         .then(
-                            if (isUnlocked) Modifier.border(1.5.dp, LabGreen, RoundedCornerShape(16.dp))
+                            if (isUnlocked) Modifier.border(1.5.dp, ClayTheme.colors.success, RoundedCornerShape(16.dp))
                             else Modifier
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     AchievementInkIcon(
                         iconKey = achievement.iconKey,
-                        tint = if (isUnlocked) LabGreen else ClayTheme.colors.inkMuted,
+                        tint = if (isUnlocked) ClayTheme.colors.success else ClayTheme.colors.inkMuted,
                         size = 28.dp
                     )
                 }
@@ -642,11 +645,11 @@ fun AchievementCollectionTile(
                 if (isUnlocked) {
                     Box(
                         modifier = Modifier
-                            .background(LabGreen.copy(alpha = 0.2f), CircleShape)
+                            .background(ClayTheme.colors.success.copy(alpha = 0.2f), CircleShape)
                             .padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        InkCheckIcon(tint = LabGreen, size = 14.dp)
+                        InkCheckIcon(tint = ClayTheme.colors.success, size = 14.dp)
                     }
                 } else {
                     Box(
@@ -676,7 +679,7 @@ fun AchievementCollectionTile(
                 Text(
                     text = "Unlocked $unlockDateLabel",
                     style = ClayTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = ClayTheme.colors.greenText,
+                    color = ClayTheme.colors.successText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

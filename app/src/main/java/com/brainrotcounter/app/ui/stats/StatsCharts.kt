@@ -49,18 +49,8 @@ import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.data.local.DailyCountEntity
 import com.brainrotcounter.app.domain.BrainState
 import com.brainrotcounter.app.ui.components.ClayCard
-import com.brainrotcounter.app.ui.theme.BrainFreshColor
-import com.brainrotcounter.app.ui.theme.BrainRottenColor
-import com.brainrotcounter.app.ui.theme.BrainTiredColor
-import com.brainrotcounter.app.ui.theme.BrainZombieColor
-import com.brainrotcounter.app.ui.theme.ClayFoggy
-import com.brainrotcounter.app.ui.theme.InkLight
-import com.brainrotcounter.app.ui.theme.InkMutedLight
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.LineLight
-import com.brainrotcounter.app.ui.theme.StampRed
-import com.brainrotcounter.app.ui.theme.TooltipYellowBackground
-import com.brainrotcounter.app.ui.theme.TooltipYellowBorder
+import com.brainrotcounter.app.ui.theme.TextTiredLight
+import com.brainrotcounter.app.ui.theme.brainColor
 import com.brainrotcounter.app.ui.theme.clayHighlight
 import com.brainrotcounter.app.ui.theme.clayShade
 import java.time.LocalDate
@@ -83,13 +73,8 @@ fun HeroProgressRow(
     val progressFraction = (todayCount.toFloat() / dailyLimit.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
     val brainState = BrainState.fromCount(todayCount)
 
-    val ringColor = when (brainState) {
-        BrainState.FRESH -> LabGreen
-        BrainState.TIRED -> BrainTiredColor
-        BrainState.FOGGY -> ClayFoggy
-        BrainState.ROTTEN -> BrainRottenColor
-        BrainState.ZOMBIE -> StampRed
-    }
+    val palette = ClayTheme.colors
+    val ringColor = palette.brainColor(brainState)
 
     val deltaText: String
     val deltaColor: Color
@@ -98,20 +83,26 @@ fun HeroProgressRow(
         when {
             delta < 0 -> {
                 deltaText = "↓ ${-delta} fewer vs yesterday"
-                deltaColor = LabGreen
+                deltaColor = palette.successText
             }
             delta > 0 -> {
                 deltaText = "↑ +$delta vs yesterday"
-                deltaColor = if (todayCount > dailyLimit) StampRed else BrainTiredColor
+                deltaColor = if (todayCount > dailyLimit) {
+                    palette.dangerText
+                } else if (palette.isDark) {
+                    palette.tired
+                } else {
+                    TextTiredLight
+                }
             }
             else -> {
                 deltaText = "= Same as yesterday"
-                deltaColor = ClayTheme.colors.inkMuted
+                deltaColor = palette.inkMuted
             }
         }
     } else {
         deltaText = "First day recorded"
-        deltaColor = ClayTheme.colors.inkMuted
+        deltaColor = palette.inkMuted
     }
 
     ClayCard(
@@ -236,13 +227,14 @@ fun AnimatedBarChart(
             contentDescription = "Bar chart displaying daily reel count for the last ${displayList.size} days."
         }
     ) {
+        val palette = ClayTheme.colors
         // Selected Tooltip Banner
         if (selectedEntity != null) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(TooltipYellowBackground, RoundedCornerShape(4.dp))
-                    .border(1.dp, TooltipYellowBorder, RoundedCornerShape(4.dp))
+                    .background(palette.cardSecondary, RoundedCornerShape(4.dp))
+                    .border(1.dp, palette.hairline, RoundedCornerShape(4.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Row(
@@ -253,12 +245,12 @@ fun AnimatedBarChart(
                     Text(
                         text = "Date: ${selectedEntity.date}",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
-                        color = ClayTheme.colors.ink
+                        color = palette.ink
                     )
                     Text(
                         text = "${selectedEntity.count} reels (${if (selectedEntity.count > dailyLimit) "Over Limit" else "Under Limit"})",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                        color = if (selectedEntity.count > dailyLimit) StampRed else LabGreen
+                        color = if (selectedEntity.count > dailyLimit) palette.dangerText else palette.successText
                     )
                 }
             }
@@ -270,8 +262,10 @@ fun AnimatedBarChart(
                 .fillMaxWidth()
                 .height(180.dp)
         ) {
-            val gridLineColor = ClayTheme.colors.outline
-            val selectedBarColor = ClayTheme.colors.ink
+            val gridLineColor = palette.outline
+            val selectedBarColor = palette.ink
+            val successColor = palette.success
+            val dangerColor = palette.danger
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
@@ -304,7 +298,7 @@ fun AnimatedBarChart(
                 val limitY = h - (dailyLimit.toFloat() / maxCount.toFloat()) * h
                 if (limitY in 0f..h) {
                     drawLine(
-                        color = StampRed.copy(alpha = 0.6f),
+                        color = dangerColor.copy(alpha = 0.6f),
                         start = Offset(0f, limitY),
                         end = Offset(w, limitY),
                         strokeWidth = 1.8.dp.toPx(),
@@ -328,8 +322,8 @@ fun AnimatedBarChart(
 
                         val barColor = when {
                             isSelected -> selectedBarColor
-                            isOver -> StampRed
-                            else -> LabGreen
+                            isOver -> dangerColor
+                            else -> successColor
                         }
 
                         // Clay Column Bar with soft vertical gradient and soft top highlight
@@ -363,7 +357,7 @@ fun AnimatedBarChart(
                         // Over Limit Stamp Mark
                         if (isOver && animProgress.value > 0.8f) {
                             drawLine(
-                                color = StampRed,
+                                color = dangerColor,
                                 start = Offset(x + barW / 2f, (y - 5.dp.toPx()).coerceAtLeast(2f)),
                                 end = Offset(x + barW / 2f, (y - 1.dp.toPx()).coerceAtLeast(4f)),
                                 strokeWidth = 2.dp.toPx()

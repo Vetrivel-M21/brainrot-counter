@@ -22,12 +22,6 @@ import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.LabTabPosition
 import com.brainrotcounter.app.ui.components.StampBadge
-import com.brainrotcounter.app.ui.theme.FredokaFontFamily
-import com.brainrotcounter.app.ui.theme.InkText
-import com.brainrotcounter.app.ui.theme.InkTextMuted
-import com.brainrotcounter.app.ui.theme.LabGreen
-import com.brainrotcounter.app.ui.theme.PaperBackground
-import com.brainrotcounter.app.ui.theme.WorkSansFontFamily
 
 @Composable
 fun AboutScreen() {
@@ -58,7 +52,7 @@ fun AboutScreen() {
             tabLabel = "REGISTRY",
             tabPosition = LabTabPosition.TOP_RIGHT
         ) {
-            StampBadge(text = "NON-AFFILIATED SPECIMEN", color = LabGreen)
+            StampBadge(text = "NON-AFFILIATED SPECIMEN", color = ClayTheme.colors.primaryText)
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Not affiliated with Instagram or Meta.",
