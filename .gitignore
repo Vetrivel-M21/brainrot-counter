@@ -17,6 +17,6 @@ app/build/
 captures/
 
 # Release signing secrets
-keystore.properties
-*.jks
-*.keystore
+# keystore.properties
+# *.jks
+# *.keystore
