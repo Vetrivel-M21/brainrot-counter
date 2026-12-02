@@ -15,8 +15,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.brainrotcounter.app.data.local.DailyCountEntity
+import com.brainrotcounter.app.data.preferences.LimitMode
 import com.brainrotcounter.app.domain.BrainState
 import com.brainrotcounter.app.domain.DetectionMode
+import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.ui.navigation.MainAppShell
 import com.brainrotcounter.app.ui.onboarding.OnboardingScreen
 import com.brainrotcounter.app.ui.theme.BrainRotTheme
@@ -52,6 +54,14 @@ class MainActivity : ComponentActivity() {
             val currentMode by container.settingsStore.detectionModeFlow.collectAsStateWithLifecycle(initialValue = DetectionMode.AUTO)
             val isOverlayHidden by container.settingsStore.overlayHiddenFlow.collectAsStateWithLifecycle(initialValue = false)
             val dailyLimit by container.settingsStore.dailyLimitFlow.collectAsStateWithLifecycle(initialValue = 100)
+            val limitMode by container.settingsStore.limitModeFlow.collectAsStateWithLifecycle(initialValue = LimitMode.SHARED)
+            val enabledApps by container.settingsStore.enabledAppsFlow.collectAsStateWithLifecycle(initialValue = ShortFormApp.entries.toSet())
+            val perAppLimits by container.settingsStore.perAppLimitsFlow.collectAsStateWithLifecycle(
+                initialValue = ShortFormApp.entries.associateWith { it.defaultDailyLimit }
+            )
+            val appCounts by container.dailyCountRepository.getTodayAppCountsFlow().collectAsStateWithLifecycle(
+                initialValue = ShortFormApp.entries.associateWith { 0 }
+            )
             val isTrackingPaused by container.settingsStore.trackingPausedFlow.collectAsStateWithLifecycle(initialValue = false)
             val themeMode by container.settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = "LIGHT")
             val activeDates by container.dailyCountRepository.getAllActiveDatesFlow().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -89,6 +99,10 @@ class MainActivity : ComponentActivity() {
                             currentMode = currentMode,
                             isOverlayHidden = isOverlayHidden,
                             dailyLimit = dailyLimit,
+                            limitMode = limitMode,
+                            enabledApps = enabledApps,
+                            perAppLimits = perAppLimits,
+                            appCounts = appCounts,
                             accessibilityStatus = accessibilityStatus,
                             isOverlayEnabled = isOverlayGranted,
                             isTrackingPaused = isTrackingPaused,

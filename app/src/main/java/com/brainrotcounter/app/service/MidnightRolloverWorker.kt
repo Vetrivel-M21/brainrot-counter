@@ -14,7 +14,7 @@ class MidnightRolloverWorker(
         return try {
             val app = applicationContext as? BrainRotApplication
             val repo = app?.appContainer?.dailyCountRepository
-            repo?.getTodayCountDirect()
+            repo?.ensureTodayInitializedForAllApps()
             repo?.recordActiveDay()
             repo?.evaluateAndPersistAchievements()
             Result.success()

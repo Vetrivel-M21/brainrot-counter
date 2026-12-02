@@ -10,15 +10,18 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.brainrotcounter.app.BrainRotApplication
 import com.brainrotcounter.app.BuildConfig
+import com.brainrotcounter.app.data.preferences.LimitMode
 import com.brainrotcounter.app.debug.EvidenceCaptureTool
 import com.brainrotcounter.app.debug.ReelsDiagnostics
 import com.brainrotcounter.app.domain.BrainState
-import com.brainrotcounter.app.domain.DetectionConfig
 import com.brainrotcounter.app.domain.ReelCounter
 import com.brainrotcounter.app.domain.detection.AndroidAccessibleNode
+import com.brainrotcounter.app.domain.detection.AppDetectionProfile
+import com.brainrotcounter.app.domain.detection.AppDetectionProfiles
 import com.brainrotcounter.app.domain.detection.DetectionResult
 import com.brainrotcounter.app.domain.detection.LearnedIdValidator
 import com.brainrotcounter.app.domain.detection.ReelsScreenDetector
+import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.overlay.OverlayManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,10 +52,16 @@ class ReelsAccessibilityService : AccessibilityService() {
     private var learnedIdValidator: LearnedIdValidator? = null
     private var isTrackingPaused = false
 
+    private var enabledApps: Set<ShortFormApp> = ShortFormApp.entries.toSet()
+    private var limitMode: LimitMode = LimitMode.SHARED
+    private var sharedDailyLimit: Int = 100
+    private var perAppLimits: Map<ShortFormApp, Int> = ShortFormApp.entries.associateWith { it.defaultDailyLimit }
+    private var currentActivePackage: String? = null
+    private var currentProfile: AppDetectionProfile = AppDetectionProfiles.INSTAGRAM
+
     private val screenDetector by lazy {
         ReelsScreenDetector(
-            knownIds = DetectionConfig.REELS_CONTAINER_VIEW_IDS,
-            learnedIdsSupplier = { learnedIdValidator?.learnedIds?.value ?: emptySet() },
+            learnedIdsByPackageSupplier = { pkg -> learnedIdValidator?.learnedIdsForPackage(pkg) ?: emptySet() },
             screenWidthSupplier = { resources.displayMetrics.widthPixels },
             screenHeightSupplier = { resources.displayMetrics.heightPixels }
         )
@@ -90,10 +99,46 @@ class ReelsAccessibilityService : AccessibilityService() {
             }
         }
 
-        // Connect count increments to overlay animations
-        counter.onCountIncremented = { count, state ->
+        // Observe enabled apps & limit settings
+        serviceScope.launch {
+            app.appContainer.settingsStore.enabledAppsFlow.collect { apps ->
+                enabledApps = apps
+                if (counter.isInReels && counter.state.value.currentApp !in apps) {
+                    counter.endSession("app_disabled_in_settings")
+                    overlay.hide()
+                    stopWatchdog()
+                }
+            }
+        }
+        serviceScope.launch {
+            app.appContainer.settingsStore.limitModeFlow.collect { mode ->
+                limitMode = mode
+            }
+        }
+        serviceScope.launch {
+            app.appContainer.settingsStore.dailyLimitFlow.collect { limit ->
+                sharedDailyLimit = limit
+            }
+        }
+        serviceScope.launch {
+            app.appContainer.settingsStore.perAppLimitsFlow.collect { limits ->
+                perAppLimits = limits
+            }
+        }
+
+        // Connect count increments to overlay animations (limit & brain state reflect active mode/app)
+        counter.onAppCountIncremented = { appType, appCount, totalCount, _ ->
             serviceScope.launch {
-                overlay.updateCount(count, state, counter.isFallbackActive)
+                val activeLimit = limitForApp(appType)
+                val displayCount = if (limitMode == LimitMode.PER_APP) appCount else totalCount
+                val brainState = BrainState.fromUsage(appCount, activeLimit)
+                overlay.updateCount(
+                    count = displayCount,
+                    state = brainState,
+                    isEstimated = counter.isFallbackActive,
+                    limit = activeLimit,
+                    appBadge = appType.badgeCode
+                )
             }
         }
 
@@ -101,9 +146,18 @@ class ReelsAccessibilityService : AccessibilityService() {
         counter.onInReelsChanged = { inReels ->
             serviceScope.launch {
                 if (inReels) {
-                    val current = repository.getTodayCountDirect()
-                    val state = BrainState.fromCount(current.count)
-                    overlay.show(current.count, state)
+                    val activeApp = counter.state.value.currentApp
+                    val activeLimit = limitForApp(activeApp)
+                    val appCount = repository.getTodayAppCountDirect(activeApp).count
+                    val totalCount = repository.getTodayCountDirect().count
+                    val displayCount = if (limitMode == LimitMode.PER_APP) appCount else totalCount
+                    val state = BrainState.fromUsage(appCount, activeLimit)
+                    overlay.show(
+                        initialCount = displayCount,
+                        initialBrainState = state,
+                        limit = activeLimit,
+                        appBadge = activeApp.badgeCode
+                    )
                     startWatchdog()
                 } else {
                     overlay.hide()
@@ -134,13 +188,19 @@ class ReelsAccessibilityService : AccessibilityService() {
             root?.recycleSafe()
         }
 
-        // 1. Strict package filter: com.instagram.android only
-        if (packageName != DetectionConfig.INSTAGRAM_PACKAGE_NAME) {
-            reelCounter?.endSession("non_instagram_package: $packageName")
-            overlayManager?.hide()
-            stopWatchdog()
+        // 1. Early package filter: only process enabled short-form apps
+        val profile = AppDetectionProfiles.forPackage(packageName)
+        if (profile == null || profile.app !in enabledApps) {
+            if (reelCounter?.isInReels == true) {
+                reelCounter?.endSession("non_enabled_package: $packageName")
+                overlayManager?.hide()
+                stopWatchdog()
+            }
             return
         }
+
+        currentProfile = profile
+        currentActivePackage = packageName
 
         // Debug Evidence Capture Tool Hook
         if (BuildConfig.DEBUG) {
@@ -192,7 +252,9 @@ class ReelsAccessibilityService : AccessibilityService() {
                     }
 
                     if (counted && sourceId != null) {
+                        val pkg = currentActivePackage ?: currentProfile.packageNames.first()
                         learnedIdValidator?.onCountedSwipeInReels(
+                            packageName = pkg,
                             candidateId = sourceId,
                             isFullScreen = true,
                             sessionId = counter.state.value.currentSessionId
@@ -209,13 +271,12 @@ class ReelsAccessibilityService : AccessibilityService() {
 
         val counter = reelCounter ?: return
         val detectionResult = performDetection()
-        counter.setInReelsState(detectionResult.inReels)
+        counter.setInReelsState(detectionResult.inReels, detectionResult.app)
 
         if (detectionResult.inReels) {
             recordDetectionSuccess(detectionResult)
         } else {
-            // Instagram view hierarchy may not yet be inflated on the very first frame of activity transition.
-            // Retry at ~300ms, ~800ms, and ~1500ms before giving up.
+            // View hierarchy may not yet be inflated on the first frame of activity transition.
             entryRetryJob = serviceScope.launch {
                 val delayIntervals = listOf(300L, 500L, 700L) // cumulative ~300ms, ~800ms, ~1500ms
                 for (d in delayIntervals) {
@@ -224,9 +285,9 @@ class ReelsAccessibilityService : AccessibilityService() {
                     val retryResult = performDetection()
                     if (retryResult.inReels) {
                         if (BuildConfig.DEBUG) {
-                            Log.d("ReelsDetection", "Entry retry succeeded [Layer ${retryResult.layer}, Confidence: ${retryResult.confidence}]")
+                            Log.d("ReelsDetection", "Entry retry succeeded [App ${retryResult.app}, Layer ${retryResult.layer}, Confidence: ${retryResult.confidence}]")
                         }
-                        counter.setInReelsState(true)
+                        counter.setInReelsState(true, retryResult.app)
                         recordDetectionSuccess(retryResult)
                         break
                     }
@@ -238,19 +299,22 @@ class ReelsAccessibilityService : AccessibilityService() {
     private fun handleWindowContentChanged() {
         val counter = reelCounter ?: return
         val detectionResult = performDetection()
-        counter.setInReelsState(detectionResult.inReels)
+        counter.setInReelsState(detectionResult.inReels, detectionResult.app)
 
         if (detectionResult.inReels) {
             recordDetectionSuccess(detectionResult)
         } else {
             if (detectionResult.matchedId != null) {
-                learnedIdValidator?.onNonReelsScreenInspected(listOf(detectionResult.matchedId))
+                val pkg = currentActivePackage ?: currentProfile.packageNames.first()
+                learnedIdValidator?.onNonReelsScreenInspected(pkg, listOf(detectionResult.matchedId))
             }
         }
     }
 
     private fun performDetection(): DetectionResult {
-        val detectionResult = screenDetector.detectScreen {
+        val profile = currentProfile
+        val activePkg = currentActivePackage ?: profile.packageNames.first()
+        val detectionResult = screenDetector.detectScreen(profile, activePkg) {
             val root = try {
                 rootInActiveWindow
             } catch (_: Exception) {
@@ -277,7 +341,9 @@ class ReelsAccessibilityService : AccessibilityService() {
     private fun recordDetectionSuccess(detectionResult: DetectionResult) {
         if (detectionResult.layer == 2 && detectionResult.matchedId != null) {
             val counter = reelCounter ?: return
+            val pkg = currentActivePackage ?: detectionResult.app.packageNames.first()
             learnedIdValidator?.onCountedSwipeInReels(
+                packageName = pkg,
                 candidateId = detectionResult.matchedId,
                 isFullScreen = true,
                 sessionId = counter.state.value.currentSessionId
@@ -285,9 +351,17 @@ class ReelsAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun limitForApp(app: ShortFormApp): Int {
+        return if (limitMode == LimitMode.PER_APP) {
+            perAppLimits[app] ?: app.defaultDailyLimit
+        } else {
+            sharedDailyLimit
+        }
+    }
+
     /**
      * Watchdog: while the overlay is visible, every 1500ms check rootInActiveWindow.
-     * If it is null or its package is not com.instagram.android on 2 consecutive checks,
+     * If it is null or its package is not an enabled short-form app on 2 consecutive checks,
      * end the session and remove the overlay immediately.
      */
     private fun startWatchdog() {
@@ -304,7 +378,8 @@ class ReelsAccessibilityService : AccessibilityService() {
                 val activePkg = root?.packageName?.toString()
                 root?.recycleSafe()
 
-                if (activePkg == null || activePkg != DetectionConfig.INSTAGRAM_PACKAGE_NAME) {
+                val activeApp = ShortFormApp.fromPackage(activePkg)
+                if (activeApp == null || activeApp !in enabledApps) {
                     consecutiveWatchdogMisses++
                     if (BuildConfig.DEBUG) {
                         Log.d("ReelsWatchdog", "Miss #$consecutiveWatchdogMisses (activePkg: $activePkg)")

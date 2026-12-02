@@ -20,6 +20,7 @@ class AppContainer(private val context: Context) {
     val dailyCountRepository: DailyCountRepository by lazy {
         DailyCountRepository(
             dao = database.dailyCountDao(),
+            appDailyCountDao = database.appDailyCountDao(),
             analyticsDao = database.analyticsDao(),
             settingsStore = settingsStore,
             activeDayDao = database.activeDayDao(),

@@ -25,14 +25,21 @@ class OverlayView(context: Context) : FrameLayout(context) {
 
     private val containerLayout: LinearLayout
     private val brainView: BrainView
+    private val appBadgeView: TextView
     private val countTextView: TextView
     private val estimatedBadgeView: TextView
     private val stampBadgeView: TextView
 
     private var currentState: BrainState = BrainState.FRESH
     private var currentCount: Int = 0
+    private var currentLimit: Int = 100
+    private var currentAppBadge: String? = null
+    private var showAppBadge: Boolean = true
     private var isNightMode: Boolean = false
+    private var lastWarnedLimit: Int = -1
+    private var lastBlockedLimit: Int = -1
     private val pillBackground: GradientDrawable
+    private val appBadgeBackground: GradientDrawable
     private val stampBackground: GradientDrawable
 
     init {
@@ -74,11 +81,34 @@ class OverlayView(context: Context) : FrameLayout(context) {
             setBrainState(BrainState.FRESH)
         }
 
+        // 1b. Optional App Indicator Badge (IG / TT / YT)
+        appBadgeBackground = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 6f * density
+            setColor(Color.parseColor("#6C4DFF"))
+        }
+        appBadgeView = TextView(context).apply {
+            text = "IG"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+            background = appBadgeBackground
+            visibility = View.GONE
+            setPadding((5 * density).toInt(), (1 * density).toInt(), (5 * density).toInt(), (1 * density).toInt())
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginStart = (6 * density).toInt()
+            }
+            layoutParams = params
+        }
+
         // 2. Count Text (Hospital Specimen ticket styling)
         countTextView = TextView(context).apply {
-            text = "0"
+            text = "0 / 100"
             setTextColor(Color.parseColor("#1F1747"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -129,6 +159,7 @@ class OverlayView(context: Context) : FrameLayout(context) {
         }
 
         containerLayout.addView(brainView)
+        containerLayout.addView(appBadgeView)
         containerLayout.addView(countTextView)
         containerLayout.addView(estimatedBadgeView)
         containerLayout.addView(stampBadgeView)
@@ -136,14 +167,23 @@ class OverlayView(context: Context) : FrameLayout(context) {
         addView(containerLayout)
     }
 
-    fun updateCount(count: Int, newState: BrainState, isEstimated: Boolean = false) {
+    fun updateCount(
+        count: Int,
+        newState: BrainState,
+        isEstimated: Boolean = false,
+        limit: Int = currentLimit,
+        appBadge: String? = currentAppBadge
+    ) {
         val previousState = currentState
-        val previousCount = currentCount
         currentCount = count
         currentState = newState
+        currentLimit = limit
+        currentAppBadge = appBadge
 
-        countTextView.text = count.toString()
+        countTextView.text = if (limit > 0) "$count / $limit" else count.toString()
         estimatedBadgeView.visibility = if (isEstimated) View.VISIBLE else View.GONE
+        updateAppBadgeVisibility()
+        updateCountTextColor()
 
         // Update brain animation if state changed
         if (previousState != newState) {
@@ -153,10 +193,48 @@ class OverlayView(context: Context) : FrameLayout(context) {
             triggerCountTick()
         }
 
+        // Soft warning (80%) and soft block (100%) stamps
+        if (limit > 0) {
+            val warningThreshold = (limit * 0.8f).toInt().coerceAtLeast(1)
+            val prefix = if (!appBadge.isNullOrBlank()) "$appBadge " else ""
+            if (count >= limit && lastBlockedLimit != limit) {
+                lastBlockedLimit = limit
+                flashStamp("${prefix}LIMIT REACHED")
+            } else if (count in warningThreshold until limit && lastWarnedLimit != limit) {
+                lastWarnedLimit = limit
+                flashStamp("${prefix}NEAR LIMIT")
+            }
+        }
+
         // Milestone stamps (100, 300, 500)
         if (count == 100 || count == 300 || count == 500) {
             flashStamp("MILESTONE: $count")
         }
+    }
+
+    fun setShowAppBadge(show: Boolean) {
+        showAppBadge = show
+        updateAppBadgeVisibility()
+    }
+
+    private fun updateAppBadgeVisibility() {
+        val badge = currentAppBadge
+        if (showAppBadge && !badge.isNullOrBlank()) {
+            appBadgeView.text = badge
+            appBadgeView.visibility = View.VISIBLE
+        } else {
+            appBadgeView.visibility = View.GONE
+        }
+    }
+
+    private fun updateCountTextColor() {
+        val isOverOrAtLimit = currentLimit > 0 && currentCount >= currentLimit
+        val colorHex = when {
+            isOverOrAtLimit -> if (isNightMode) "#FF5C7A" else "#C42B42"
+            isNightMode -> "#F4F0FF"
+            else -> "#1F1747"
+        }
+        countTextView.setTextColor(Color.parseColor(colorHex))
     }
 
     private fun updateBrainState(state: BrainState) {
@@ -225,7 +303,9 @@ class OverlayView(context: Context) : FrameLayout(context) {
                 Color.parseColor("#241C45")
             )
             pillBackground.setStroke(borderWidth, Color.parseColor("#2E2557"))
-            countTextView.setTextColor(Color.parseColor("#F4F0FF"))
+            appBadgeBackground.setColor(Color.parseColor("#3DE0FF"))
+            appBadgeView.setTextColor(Color.parseColor("#0E0A1F"))
+            updateCountTextColor()
             estimatedBadgeView.setTextColor(Color.parseColor("#B3A9D6"))
             stampBadgeView.setTextColor(Color.parseColor("#FF5C7A"))
             stampBackground.setColor(Color.parseColor("#241C45"))
@@ -237,7 +317,9 @@ class OverlayView(context: Context) : FrameLayout(context) {
                 Color.parseColor("#F1ECFF")
             )
             pillBackground.setStroke(borderWidth, Color.parseColor("#D9CFFA"))
-            countTextView.setTextColor(Color.parseColor("#1F1747"))
+            appBadgeBackground.setColor(Color.parseColor("#6C4DFF"))
+            appBadgeView.setTextColor(Color.WHITE)
+            updateCountTextColor()
             estimatedBadgeView.setTextColor(Color.parseColor("#5E5588"))
             stampBadgeView.setTextColor(Color.parseColor("#C42B42"))
             stampBackground.setColor(Color.parseColor("#F1ECFF"))
