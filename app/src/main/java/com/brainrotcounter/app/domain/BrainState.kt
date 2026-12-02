@@ -70,6 +70,23 @@ enum class BrainState(
             return entries.firstOrNull { safeCount in it.minCount..it.maxCount } ?: ZOMBIE
         }
 
+        /**
+         * Computes brain state relative to the user's daily limit (and absolute count),
+         * so per-app or custom limits reflect fatigue accurately when inside an app.
+         */
+        fun fromUsage(count: Int, limit: Int): BrainState {
+            val safeCount = count.coerceAtLeast(0)
+            if (limit <= 0) return fromCount(safeCount)
+            val ratio = safeCount.toFloat() / limit.toFloat()
+            return when {
+                ratio >= 1.5f || safeCount >= 500 -> ZOMBIE
+                ratio >= 1.0f || safeCount >= 300 -> ROTTEN
+                ratio >= 0.8f || safeCount >= 150 -> FOGGY
+                ratio >= 0.5f || safeCount >= 50 -> TIRED
+                else -> FRESH
+            }
+        }
+
         fun nextMilestone(count: Int): Int {
             return when {
                 count < 50 -> 50

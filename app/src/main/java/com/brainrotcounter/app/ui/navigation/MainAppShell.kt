@@ -25,8 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.brainrotcounter.app.data.local.DailyCountEntity
+import com.brainrotcounter.app.data.preferences.LimitMode
 import com.brainrotcounter.app.data.preferences.SettingsStore
 import com.brainrotcounter.app.domain.DetectionMode
+import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.ui.about.AboutScreen
 import com.brainrotcounter.app.ui.battery.BatteryGuideScreen
 import com.brainrotcounter.app.ui.components.InkNavHomeIcon
@@ -68,6 +70,10 @@ fun MainAppShell(
     currentMode: DetectionMode,
     isOverlayHidden: Boolean,
     dailyLimit: Int,
+    limitMode: LimitMode = LimitMode.SHARED,
+    enabledApps: Set<ShortFormApp> = ShortFormApp.entries.toSet(),
+    perAppLimits: Map<ShortFormApp, Int> = ShortFormApp.entries.associateWith { it.defaultDailyLimit },
+    appCounts: Map<ShortFormApp, Int> = ShortFormApp.entries.associateWith { 0 },
     accessibilityStatus: com.brainrotcounter.app.util.ServiceStatus = com.brainrotcounter.app.util.ServiceStatus.OFF,
     isOverlayEnabled: Boolean,
     isTrackingPaused: Boolean = false,
@@ -160,6 +166,10 @@ fun MainAppShell(
                             accessibilityStatus = accessibilityStatus,
                             isOverlayEnabled = isOverlayEnabled,
                             dailyLimit = dailyLimit,
+                            limitMode = limitMode,
+                            enabledApps = enabledApps,
+                            perAppLimits = perAppLimits,
+                            appCounts = appCounts,
                             history = history,
                             activeDates = activeDates,
                             isTrackingPaused = isTrackingPaused,
@@ -179,6 +189,10 @@ fun MainAppShell(
                             history = history,
                             activeDates = activeDates,
                             dailyLimit = dailyLimit,
+                            limitMode = limitMode,
+                            enabledApps = enabledApps,
+                            perAppLimits = perAppLimits,
+                            appCounts = appCounts,
                             repository = dailyCountRepository,
                             settingsStore = settingsStore,
                             onNavigateCollection = { currentSubScreen = SubScreen.COLLECTION }

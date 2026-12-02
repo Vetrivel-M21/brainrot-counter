@@ -24,5 +24,8 @@ data class SessionEntity(
     val reelCount: Int,
 
     @ColumnInfo(name = "method")
-    val method: String // "scroll", "settled", "time-estimate"
+    val method: String, // "scroll", "settled", "time-estimate"
+
+    @ColumnInfo(name = "app_id", defaultValue = "instagram")
+    val appId: String = "instagram"
 )

@@ -2,6 +2,7 @@ package com.brainrotcounter.app.domain
 
 import com.brainrotcounter.app.data.repository.DailyCountRepository
 import com.brainrotcounter.app.domain.detection.Clock
+import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.domain.detection.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,8 @@ data class ReelCounterState(
     val lastCountReason: String = "init",
     val timeToFirstCountMs: Long = -1L,
     val lastSettledIndex: Int = -1,
-    val baselineIndex: Int = -1
+    val baselineIndex: Int = -1,
+    val currentApp: ShortFormApp = ShortFormApp.INSTAGRAM
 )
 
 /**
@@ -87,6 +89,7 @@ class ReelCounter(
     private var sessionReelsCount: Int = 0
 
     var onCountIncremented: ((count: Int, state: BrainState) -> Unit)? = null
+    var onAppCountIncremented: ((app: ShortFormApp, appCount: Int, totalCount: Int, state: BrainState) -> Unit)? = null
     var onInReelsChanged: ((inReels: Boolean) -> Unit)? = null
     var onSessionStarted: ((sessionId: Long) -> Unit)? = null
 
@@ -106,12 +109,14 @@ class ReelCounter(
             val sessionReels = sessionReelsCount
             val sessionMethod = current.activeMethod.name.lowercase()
             if (sessionStart > 0L) {
+                val appId = current.currentApp.id
                 scope.launch {
                     repository.recordSession(
                         startEpochMs = sessionStart,
                         endEpochMs = now,
                         reelCount = sessionReels,
-                        method = sessionMethod
+                        method = sessionMethod,
+                        appId = appId
                     )
                 }
             }
@@ -139,11 +144,16 @@ class ReelCounter(
         onInReelsChanged?.invoke(false)
     }
 
-    fun setInReelsState(inReels: Boolean) {
+    fun setInReelsState(inReels: Boolean, app: ShortFormApp = _state.value.currentApp) {
         val now = clock.currentTimeMillis()
         val current = _state.value
 
-        if (current.isInReels != inReels) {
+        if (inReels && current.isInReels && current.currentApp != app) {
+            endSession("switched_app: ${current.currentApp.id} -> ${app.id}")
+        }
+
+        val latest = _state.value
+        if (latest.isInReels != inReels || (inReels && latest.currentApp != app)) {
             if (inReels) {
                 val newSessionId = sessionCounter++
                 sessionStartTimestamp = now
@@ -152,8 +162,9 @@ class ReelCounter(
                 lastScrollEventTimestamp = now
                 lastTimeFallbackCountTimestamp = now
 
-                _state.value = current.copy(
+                _state.value = latest.copy(
                     isInReels = true,
+                    currentApp = app,
                     currentSessionId = newSessionId,
                     highestIndexInSession = -1,
                     consecutiveSwipesInSession = 0,
@@ -162,7 +173,7 @@ class ReelCounter(
                     lastSettledIndex = -1,
                     baselineIndex = -1,
                     timeToFirstCountMs = -1L,
-                    lastCountReason = "session_started: id=$newSessionId"
+                    lastCountReason = "session_started: id=$newSessionId app=${app.id}"
                 )
 
                 onSessionStarted?.invoke(newSessionId)
@@ -387,11 +398,14 @@ class ReelCounter(
 
     private fun recordIncrement() {
         sessionReelsCount++
+        val activeApp = _state.value.currentApp
         val methodStr = _state.value.activeMethod.name.lowercase()
         scope.launch {
-            val updated = repository.incrementTodayCount(method = methodStr)
+            val updated = repository.incrementTodayCount(method = methodStr, app = activeApp)
+            val appCount = repository.getTodayAppCountDirect(activeApp).count
             val state = BrainState.fromCount(updated.count)
             onCountIncremented?.invoke(updated.count, state)
+            onAppCountIncremented?.invoke(activeApp, appCount, updated.count, state)
         }
     }
 }
