@@ -92,4 +92,5 @@ Because BrainRot Counter has no network connection, updates to this policy will 
 
 If you have questions, feedback, or suggestions regarding this privacy policy or our on-device architecture, please contact us:
 - **Developer / Project:** BrainRot Counter Open Source Project
-- **Email:** brainrot.support09@gmail.com (or submit an issue on our GitHub repository)
+- **Email:** armssinfotech@gmail.com (or submit an issue on our GitHub repository)
+- **Ph.no:** 8438843818
