@@ -43,7 +43,12 @@ class OverlayManager(
 
     @SuppressLint("ClickableViewAccessibility")
     @Synchronized
-    fun show(initialCount: Int, initialBrainState: BrainState) {
+    fun show(
+        initialCount: Int,
+        initialBrainState: BrainState,
+        limit: Int = 100,
+        appBadge: String? = null
+    ) {
         if (!canDrawOverlays()) return
 
         scope.launch {
@@ -55,6 +60,7 @@ class OverlayManager(
             val savedSize = settingsStore.overlaySizeDpFlow.first()
             val savedOpacity = settingsStore.overlayOpacityFlow.first()
             val savedNightMode = isNightThemeMode(settingsStore.themeModeFlow.first())
+            val savedShowBadge = settingsStore.showOverlayAppBadgeFlow.first()
 
             synchronized(this@OverlayManager) {
                 if (overlayView == null) {
@@ -62,11 +68,13 @@ class OverlayManager(
                         setBrainSize(savedSize)
                         setOverlayOpacity(savedOpacity)
                         setNightMode(savedNightMode)
-                        updateCount(initialCount, initialBrainState)
+                        setShowAppBadge(savedShowBadge)
+                        updateCount(initialCount, initialBrainState, limit = limit, appBadge = appBadge)
                     }
                 } else {
                     overlayView?.setNightMode(savedNightMode)
-                    overlayView?.updateCount(initialCount, initialBrainState)
+                    overlayView?.setShowAppBadge(savedShowBadge)
+                    overlayView?.updateCount(initialCount, initialBrainState, limit = limit, appBadge = appBadge)
                     overlayView?.resumeAnimation()
                 }
 
@@ -102,8 +110,15 @@ class OverlayManager(
                         isOverlayAttached = true
                         settingsJob?.cancel()
                         settingsJob = scope.launch {
-                            settingsStore.themeModeFlow.collect { mode ->
-                                overlayView?.setNightMode(isNightThemeMode(mode))
+                            launch {
+                                settingsStore.themeModeFlow.collect { mode ->
+                                    overlayView?.setNightMode(isNightThemeMode(mode))
+                                }
+                            }
+                            launch {
+                                settingsStore.showOverlayAppBadgeFlow.collect { show ->
+                                    overlayView?.setShowAppBadge(show)
+                                }
                             }
                         }
                     } catch (_: Exception) {
@@ -114,8 +129,20 @@ class OverlayManager(
         }
     }
 
-    fun updateCount(count: Int, state: BrainState, isEstimated: Boolean = false) {
-        overlayView?.updateCount(count, state, isEstimated)
+    fun updateCount(
+        count: Int,
+        state: BrainState,
+        isEstimated: Boolean = false,
+        limit: Int? = null,
+        appBadge: String? = null
+    ) {
+        if (limit != null && appBadge != null) {
+            overlayView?.updateCount(count, state, isEstimated, limit, appBadge)
+        } else if (limit != null) {
+            overlayView?.updateCount(count, state, isEstimated, limit = limit)
+        } else {
+            overlayView?.updateCount(count, state, isEstimated)
+        }
     }
 
     @Synchronized

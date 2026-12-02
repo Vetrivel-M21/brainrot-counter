@@ -37,13 +37,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brainrotcounter.app.ui.components.rememberClayHaptic
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.brainrotcounter.app.data.local.DailyCountEntity
 import com.brainrotcounter.app.data.local.HourlyCountEntity
 import com.brainrotcounter.app.data.local.SessionEntity
+import com.brainrotcounter.app.data.preferences.LimitMode
 import com.brainrotcounter.app.data.preferences.SettingsStore
 import com.brainrotcounter.app.data.repository.DailyCountRepository
 import com.brainrotcounter.app.domain.Achievement
 import com.brainrotcounter.app.domain.SpecimenRank
+import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.ui.components.AchievementInkIcon
 import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.ClayChip
@@ -58,6 +61,10 @@ fun StatsScreen(
     history: List<DailyCountEntity>,
     activeDates: Set<String> = emptySet(),
     dailyLimit: Int = 100,
+    limitMode: LimitMode = LimitMode.SHARED,
+    enabledApps: Set<ShortFormApp> = ShortFormApp.entries.toSet(),
+    perAppLimits: Map<ShortFormApp, Int> = ShortFormApp.entries.associateWith { it.defaultDailyLimit },
+    appCounts: Map<ShortFormApp, Int> = ShortFormApp.entries.associateWith { 0 },
     repository: DailyCountRepository? = null,
     settingsStore: SettingsStore? = null,
     onNavigateCollection: () -> Unit = {}
@@ -175,6 +182,58 @@ fun StatsScreen(
             dailyLimit = dailyLimit,
             yesterdayCount = yesterdayEntity?.count
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 1b. Per-App Today Breakdown
+        ClayCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "PLATFORM BREAKDOWN (TODAY)",
+                    style = ClayTheme.typography.dossierTag,
+                    color = ClayTheme.colors.inkMuted
+                )
+                Text(
+                    text = if (limitMode == LimitMode.PER_APP) "PER-APP" else "SHARED",
+                    style = ClayTheme.typography.badgeLabel,
+                    color = ClayTheme.colors.primaryText
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                ShortFormApp.entries.forEach { app ->
+                    val count = appCounts[app] ?: 0
+                    val limit = perAppLimits[app] ?: app.defaultDailyLimit
+                    val isEnabled = app in enabledApps
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(ClayTheme.colors.cardSecondary, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = app.badgeCode,
+                            style = ClayTheme.typography.badgeLabel,
+                            color = if (isEnabled) ClayTheme.colors.primaryText else ClayTheme.colors.inkMuted
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (limitMode == LimitMode.PER_APP) "$count / $limit" else "$count",
+                            style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (isEnabled) ClayTheme.colors.ink else ClayTheme.colors.inkMuted
+                        )
+                    }
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

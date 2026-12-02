@@ -27,8 +27,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.brainrotcounter.app.data.preferences.LimitMode
 import com.brainrotcounter.app.data.preferences.SettingsStore
 import com.brainrotcounter.app.domain.DetectionMode
+import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.ui.components.ClayButton
 import com.brainrotcounter.app.ui.components.ClayButtonStyle
 import com.brainrotcounter.app.ui.components.ClayCard
@@ -76,6 +78,12 @@ fun SettingsScreen(
     var showPermissionHelpDialog by remember { mutableStateOf(false) }
     val themeMode by settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = "LIGHT")
     val isNightMode = isNightThemeMode(themeMode)
+    val enabledApps by settingsStore.enabledAppsFlow.collectAsStateWithLifecycle(initialValue = ShortFormApp.entries.toSet())
+    val limitMode by settingsStore.limitModeFlow.collectAsStateWithLifecycle(initialValue = LimitMode.SHARED)
+    val perAppLimits by settingsStore.perAppLimitsFlow.collectAsStateWithLifecycle(
+        initialValue = ShortFormApp.entries.associateWith { it.defaultDailyLimit }
+    )
+    val showOverlayAppBadge by settingsStore.showOverlayAppBadgeFlow.collectAsStateWithLifecycle(initialValue = true)
     val scrollState = rememberScrollState()
 
     Column(
@@ -187,6 +195,59 @@ fun SettingsScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Monitored Apps Clay Card
+            ClayCard(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "MONITORED APPS",
+                    style = ClayTheme.typography.dossierTag,
+                    color = ClayTheme.colors.inkMuted,
+                    modifier = Modifier.semantics { heading() }
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Choose which short-form video apps are counted locally.",
+                    style = ClayTheme.typography.cardSubtitle,
+                    color = ClayTheme.colors.inkMuted
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                ShortFormApp.entries.forEachIndexed { idx, app ->
+                    val isEnabled = app in enabledApps
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "${app.displayName} (${app.badgeCode})",
+                                style = ClayTheme.typography.titleSmall,
+                                color = ClayTheme.colors.ink
+                            )
+                            Text(
+                                text = app.packageNames.joinToString(", "),
+                                style = ClayTheme.typography.labelSmall,
+                                color = ClayTheme.colors.inkMuted
+                            )
+                        }
+                        ClaySwitch(
+                            checked = isEnabled,
+                            onCheckedChange = { checked ->
+                                scope.launch { settingsStore.setAppEnabled(app, checked) }
+                            }
+                        )
+                    }
+                    if (idx < ShortFormApp.entries.lastIndex) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             // Hide overlay switch
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -209,6 +270,33 @@ fun SettingsScreen(
                 ClaySwitch(
                     checked = isOverlayHidden,
                     onCheckedChange = { scope.launch { settingsStore.setOverlayHidden(it) } }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Optional app indicator switch
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Show App Badge (IG / TT / YT)",
+                        style = ClayTheme.typography.titleMedium,
+                        color = ClayTheme.colors.ink
+                    )
+                    Text(
+                        text = "Displays a compact app tag on the floating pill.",
+                        style = ClayTheme.typography.labelSmall,
+                        color = ClayTheme.colors.inkMuted
+                    )
+                }
+                Spacer(modifier = Modifier.padding(horizontal = 8.dp))
+                ClaySwitch(
+                    checked = showOverlayAppBadge,
+                    onCheckedChange = { scope.launch { settingsStore.setShowOverlayAppBadge(it) } }
                 )
             }
 
@@ -428,28 +516,97 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Daily Limit Configuration Clay Card
+        // Daily Limit Mode & Configuration Clay Card
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "DAILY REEL CEILING",
+                text = "DAILY LIMIT MODE",
                 style = ClayTheme.typography.dossierTag,
-                color = ClayTheme.colors.inkMuted
+                color = ClayTheme.colors.inkMuted,
+                modifier = Modifier.semantics { heading() }
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Current limit: $dailyLimit reels per day. Tap below to adjust your daily ceiling with the rotary dial.",
-                style = ClayTheme.typography.cardSubtitle,
-                color = ClayTheme.colors.inkMuted
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            ClaySecondaryButton(
-                onClick = onNavigateLimitSettings,
-                modifier = Modifier.fillMaxWidth()
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "CHANGE DAILY LIMIT →",
-                    style = ClayTheme.typography.titleSmall
+                ClayChip(
+                    label = "Shared Limit",
+                    selected = limitMode == LimitMode.SHARED,
+                    onClick = { scope.launch { settingsStore.setLimitMode(LimitMode.SHARED) } },
+                    modifier = Modifier.weight(1f)
                 )
+                ClayChip(
+                    label = "Per-App Limits",
+                    selected = limitMode == LimitMode.PER_APP,
+                    onClick = { scope.launch { settingsStore.setLimitMode(LimitMode.PER_APP) } },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            if (limitMode == LimitMode.SHARED) {
+                Text(
+                    text = "Shared limit: $dailyLimit total reels/shorts per day across all enabled apps.",
+                    style = ClayTheme.typography.cardSubtitle,
+                    color = ClayTheme.colors.inkMuted
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                ClaySecondaryButton(
+                    onClick = onNavigateLimitSettings,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "CHANGE SHARED LIMIT →",
+                        style = ClayTheme.typography.titleSmall
+                    )
+                }
+            } else {
+                Text(
+                    text = "Each app has its own independent daily limit, soft warning (80%), and soft block (100%).",
+                    style = ClayTheme.typography.cardSubtitle,
+                    color = ClayTheme.colors.inkMuted
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                ShortFormApp.entries.forEach { app ->
+                    val appLimit = perAppLimits[app] ?: app.defaultDailyLimit
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "${app.displayName} (${app.badgeCode})",
+                            style = ClayTheme.typography.bodyMedium,
+                            color = ClayTheme.colors.ink,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ClayChip(
+                                label = "-10",
+                                selected = false,
+                                onClick = {
+                                    scope.launch { settingsStore.setAppDailyLimit(app, (appLimit - 10).coerceAtLeast(20)) }
+                                }
+                            )
+                            Text(
+                                text = "$appLimit",
+                                style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = ClayTheme.colors.primaryText
+                            )
+                            ClayChip(
+                                label = "+10",
+                                selected = false,
+                                onClick = {
+                                    scope.launch { settingsStore.setAppDailyLimit(app, (appLimit + 10).coerceAtMost(500)) }
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
 
