@@ -60,7 +60,6 @@ class OverlayManager(
             val savedSize = settingsStore.overlaySizeDpFlow.first()
             val savedOpacity = settingsStore.overlayOpacityFlow.first()
             val savedNightMode = isNightThemeMode(settingsStore.themeModeFlow.first())
-            val savedShowBadge = settingsStore.showOverlayAppBadgeFlow.first()
 
             synchronized(this@OverlayManager) {
                 if (overlayView == null) {
@@ -68,13 +67,13 @@ class OverlayManager(
                         setBrainSize(savedSize)
                         setOverlayOpacity(savedOpacity)
                         setNightMode(savedNightMode)
-                        setShowAppBadge(savedShowBadge)
-                        updateCount(initialCount, initialBrainState, limit = limit, appBadge = appBadge)
+                        setShowAppBadge(false)
+                        updateCount(initialCount, initialBrainState, limit = limit, appBadge = null)
                     }
                 } else {
                     overlayView?.setNightMode(savedNightMode)
-                    overlayView?.setShowAppBadge(savedShowBadge)
-                    overlayView?.updateCount(initialCount, initialBrainState, limit = limit, appBadge = appBadge)
+                    overlayView?.setShowAppBadge(false)
+                    overlayView?.updateCount(initialCount, initialBrainState, limit = limit, appBadge = null)
                     overlayView?.resumeAnimation()
                 }
 
@@ -110,15 +109,8 @@ class OverlayManager(
                         isOverlayAttached = true
                         settingsJob?.cancel()
                         settingsJob = scope.launch {
-                            launch {
-                                settingsStore.themeModeFlow.collect { mode ->
-                                    overlayView?.setNightMode(isNightThemeMode(mode))
-                                }
-                            }
-                            launch {
-                                settingsStore.showOverlayAppBadgeFlow.collect { show ->
-                                    overlayView?.setShowAppBadge(show)
-                                }
+                            settingsStore.themeModeFlow.collect { mode ->
+                                overlayView?.setNightMode(isNightThemeMode(mode))
                             }
                         }
                     } catch (_: Exception) {

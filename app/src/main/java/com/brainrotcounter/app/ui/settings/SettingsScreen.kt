@@ -33,6 +33,7 @@ import com.brainrotcounter.app.domain.DetectionMode
 import com.brainrotcounter.app.domain.detection.ShortFormApp
 import com.brainrotcounter.app.ui.components.ClayButton
 import com.brainrotcounter.app.ui.components.ClayButtonStyle
+import com.brainrotcounter.app.util.InviteShareHelper
 import com.brainrotcounter.app.ui.components.ClayCard
 import com.brainrotcounter.app.ui.components.ClayDangerButton
 import com.brainrotcounter.app.ui.components.ClayDialog
@@ -197,53 +198,25 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Monitored Apps Clay Card
+            // Tracked App Clay Card
             ClayCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "MONITORED APPS",
+                    text = "TRACKED APP",
                     style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.inkMuted,
                     modifier = Modifier.semantics { heading() }
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Choose which short-form video apps are counted locally.",
+                    text = "Instagram Reels (com.instagram.android)",
+                    style = ClayTheme.typography.titleSmall,
+                    color = ClayTheme.colors.ink
+                )
+                Text(
+                    text = "Counts distinct reels scrolled locally on your device.",
                     style = ClayTheme.typography.cardSubtitle,
                     color = ClayTheme.colors.inkMuted
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-                ShortFormApp.entries.forEachIndexed { idx, app ->
-                    val isEnabled = app in enabledApps
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "${app.displayName} (${app.badgeCode})",
-                                style = ClayTheme.typography.titleSmall,
-                                color = ClayTheme.colors.ink
-                            )
-                            Text(
-                                text = app.packageNames.joinToString(", "),
-                                style = ClayTheme.typography.labelSmall,
-                                color = ClayTheme.colors.inkMuted
-                            )
-                        }
-                        ClaySwitch(
-                            checked = isEnabled,
-                            onCheckedChange = { checked ->
-                                scope.launch { settingsStore.setAppEnabled(app, checked) }
-                            }
-                        )
-                    }
-                    if (idx < ShortFormApp.entries.lastIndex) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -270,33 +243,6 @@ fun SettingsScreen(
                 ClaySwitch(
                     checked = isOverlayHidden,
                     onCheckedChange = { scope.launch { settingsStore.setOverlayHidden(it) } }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Optional app indicator switch
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Show App Badge (IG / TT / YT)",
-                        style = ClayTheme.typography.titleMedium,
-                        color = ClayTheme.colors.ink
-                    )
-                    Text(
-                        text = "Displays a compact app tag on the floating pill.",
-                        style = ClayTheme.typography.labelSmall,
-                        color = ClayTheme.colors.inkMuted
-                    )
-                }
-                Spacer(modifier = Modifier.padding(horizontal = 8.dp))
-                ClaySwitch(
-                    checked = showOverlayAppBadge,
-                    onCheckedChange = { scope.launch { settingsStore.setShowOverlayAppBadge(it) } }
                 )
             }
 
@@ -516,97 +462,29 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Daily Limit Mode & Configuration Clay Card
+        // Daily Limit Configuration Clay Card
         ClayCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "DAILY LIMIT MODE",
+                text = "DAILY REEL LIMIT",
                 style = ClayTheme.typography.dossierTag,
                 color = ClayTheme.colors.inkMuted,
                 modifier = Modifier.semantics { heading() }
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ClayChip(
-                    label = "Shared Limit",
-                    selected = limitMode == LimitMode.SHARED,
-                    onClick = { scope.launch { settingsStore.setLimitMode(LimitMode.SHARED) } },
-                    modifier = Modifier.weight(1f)
-                )
-                ClayChip(
-                    label = "Per-App Limits",
-                    selected = limitMode == LimitMode.PER_APP,
-                    onClick = { scope.launch { settingsStore.setLimitMode(LimitMode.PER_APP) } },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Daily limit: $dailyLimit reels per day in Instagram.",
+                style = ClayTheme.typography.cardSubtitle,
+                color = ClayTheme.colors.inkMuted
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            if (limitMode == LimitMode.SHARED) {
+            ClaySecondaryButton(
+                onClick = onNavigateLimitSettings,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(
-                    text = "Shared limit: $dailyLimit total reels/shorts per day across all enabled apps.",
-                    style = ClayTheme.typography.cardSubtitle,
-                    color = ClayTheme.colors.inkMuted
+                    text = "CHANGE DAILY LIMIT →",
+                    style = ClayTheme.typography.titleSmall
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                ClaySecondaryButton(
-                    onClick = onNavigateLimitSettings,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "CHANGE SHARED LIMIT →",
-                        style = ClayTheme.typography.titleSmall
-                    )
-                }
-            } else {
-                Text(
-                    text = "Each app has its own independent daily limit, soft warning (80%), and soft block (100%).",
-                    style = ClayTheme.typography.cardSubtitle,
-                    color = ClayTheme.colors.inkMuted
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                ShortFormApp.entries.forEach { app ->
-                    val appLimit = perAppLimits[app] ?: app.defaultDailyLimit
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "${app.displayName} (${app.badgeCode})",
-                            style = ClayTheme.typography.bodyMedium,
-                            color = ClayTheme.colors.ink,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            ClayChip(
-                                label = "-10",
-                                selected = false,
-                                onClick = {
-                                    scope.launch { settingsStore.setAppDailyLimit(app, (appLimit - 10).coerceAtLeast(20)) }
-                                }
-                            )
-                            Text(
-                                text = "$appLimit",
-                                style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = ClayTheme.colors.primaryText
-                            )
-                            ClayChip(
-                                label = "+10",
-                                selected = false,
-                                onClick = {
-                                    scope.launch { settingsStore.setAppDailyLimit(app, (appLimit + 10).coerceAtMost(500)) }
-                                }
-                            )
-                        }
-                    }
-                }
             }
         }
 
@@ -627,7 +505,7 @@ fun SettingsScreen(
                     color = ClayTheme.colors.ink
                 )
                 Text(
-                    text = "v1.0.0 →",
+                    text = "v1.1.0 →",
                     style = ClayTheme.typography.cardSubtitle,
                     color = ClayTheme.colors.inkMuted
                 )
@@ -649,6 +527,42 @@ fun SettingsScreen(
                     text = "Offline Only ↗",
                     style = ClayTheme.typography.dossierTag,
                     color = ClayTheme.colors.primaryText
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        ClayCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "INVITE FRIENDS",
+                style = ClayTheme.typography.dossierTag,
+                color = ClayTheme.colors.inkMuted
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Share BrainRot Counter with friends so they can track their daily reel habits offline.",
+                style = ClayTheme.typography.cardSubtitle,
+                color = ClayTheme.colors.inkMuted
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            ClaySecondaryButton(
+                onClick = { InviteShareHelper.shareAppInvite(context) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "SHARE APP INVITE →",
+                    style = ClayTheme.typography.titleSmall
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            ClaySecondaryButton(
+                onClick = { IntentHelper.openUrl(context, InviteShareHelper.PLAY_STORE_URL) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "CHECK FOR UPDATES (GOOGLE PLAY) →",
+                    style = ClayTheme.typography.titleSmall
                 )
             }
         }

@@ -106,7 +106,7 @@ class OverlayView(context: Context) : FrameLayout(context) {
 
         // 2. Count Text (Hospital Specimen ticket styling)
         countTextView = TextView(context).apply {
-            text = "0 / 100"
+            text = "0"
             setTextColor(Color.parseColor("#1F1747"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
@@ -180,9 +180,9 @@ class OverlayView(context: Context) : FrameLayout(context) {
         currentLimit = limit
         currentAppBadge = appBadge
 
-        countTextView.text = if (limit > 0) "$count / $limit" else count.toString()
+        countTextView.text = count.toString()
         estimatedBadgeView.visibility = if (isEstimated) View.VISIBLE else View.GONE
-        updateAppBadgeVisibility()
+        appBadgeView.visibility = View.GONE
         updateCountTextColor()
 
         // Update brain animation if state changed
@@ -196,13 +196,12 @@ class OverlayView(context: Context) : FrameLayout(context) {
         // Soft warning (80%) and soft block (100%) stamps
         if (limit > 0) {
             val warningThreshold = (limit * 0.8f).toInt().coerceAtLeast(1)
-            val prefix = if (!appBadge.isNullOrBlank()) "$appBadge " else ""
             if (count >= limit && lastBlockedLimit != limit) {
                 lastBlockedLimit = limit
-                flashStamp("${prefix}LIMIT REACHED")
+                flashStamp("LIMIT REACHED")
             } else if (count in warningThreshold until limit && lastWarnedLimit != limit) {
                 lastWarnedLimit = limit
-                flashStamp("${prefix}NEAR LIMIT")
+                flashStamp("NEAR LIMIT")
             }
         }
 
@@ -213,18 +212,12 @@ class OverlayView(context: Context) : FrameLayout(context) {
     }
 
     fun setShowAppBadge(show: Boolean) {
-        showAppBadge = show
-        updateAppBadgeVisibility()
+        showAppBadge = false
+        appBadgeView.visibility = View.GONE
     }
 
     private fun updateAppBadgeVisibility() {
-        val badge = currentAppBadge
-        if (showAppBadge && !badge.isNullOrBlank()) {
-            appBadgeView.text = badge
-            appBadgeView.visibility = View.VISIBLE
-        } else {
-            appBadgeView.visibility = View.GONE
-        }
+        appBadgeView.visibility = View.GONE
     }
 
     private fun updateCountTextColor() {

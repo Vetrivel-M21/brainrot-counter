@@ -22,8 +22,8 @@ android {
         applicationId = "com.brainrotcounter.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -115,6 +115,9 @@ dependencies {
 
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
+
+    // Google Play In-App Updates (uses Play Store Binder IPC; zero INTERNET permission)
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 
 
     // Unit Testing

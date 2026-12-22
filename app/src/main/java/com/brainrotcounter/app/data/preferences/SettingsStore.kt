@@ -22,6 +22,11 @@ enum class LimitMode {
     PER_APP
 }
 
+enum class RestrictionMode {
+    WARN_ONLY,
+    SOFT_BLOCK
+}
+
 class SettingsStore(private val context: Context) {
 
     private val keyDetectionMode = stringPreferencesKey("detection_mode")
@@ -35,6 +40,7 @@ class SettingsStore(private val context: Context) {
     private val keyThemeMode = stringPreferencesKey("theme_mode") // LIGHT, NIGHT (legacy SYSTEM -> LIGHT)
     private val keyDailyLimit = intPreferencesKey("daily_limit")
     private val keyLimitMode = stringPreferencesKey("limit_mode") // SHARED, PER_APP
+    private val keyRestrictionMode = stringPreferencesKey("restriction_mode") // WARN_ONLY, SOFT_BLOCK
     private val keyEnabledApps = stringSetPreferencesKey("enabled_apps")
     private val keyLearnedIds = stringSetPreferencesKey("learned_view_ids")
     private val keySelfLearningEnabled = booleanPreferencesKey("self_learning_enabled")
@@ -75,6 +81,12 @@ class SettingsStore(private val context: Context) {
         when (prefs[keyLimitMode]) {
             LimitMode.PER_APP.name -> LimitMode.PER_APP
             else -> LimitMode.SHARED
+        }
+    }
+    val restrictionModeFlow: Flow<RestrictionMode> = context.dataStore.data.map { prefs ->
+        when (prefs[keyRestrictionMode]) {
+            RestrictionMode.WARN_ONLY.name -> RestrictionMode.WARN_ONLY
+            else -> RestrictionMode.SOFT_BLOCK
         }
     }
     val enabledAppsFlow: Flow<Set<ShortFormApp>> = context.dataStore.data.map { prefs ->
@@ -163,6 +175,10 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setLimitMode(mode: LimitMode) {
         context.dataStore.edit { it[keyLimitMode] = mode.name }
+    }
+
+    suspend fun setRestrictionMode(mode: RestrictionMode) {
+        context.dataStore.edit { it[keyRestrictionMode] = mode.name }
     }
 
     suspend fun setAppEnabled(app: ShortFormApp, enabled: Boolean) {

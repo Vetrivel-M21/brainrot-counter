@@ -2,5 +2,6 @@
 <paths>
     <external-files-path name="evidence_reports" path="evidence" />
     <files-path name="evidence_reports_internal" path="evidence" />
+    <cache-path name="invite_images" path="invite/" />
 </paths>
 

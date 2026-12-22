@@ -30,13 +30,17 @@ object IntentHelper {
         }
     }
 
-    fun openPrivacyPolicy(context: Context, url: String = "https://vetrivel-m21.github.io/brainrot-counter/") {
+    fun openUrl(context: Context, url: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         try {
             context.startActivity(intent)
         } catch (_: Exception) {}
+    }
+
+    fun openPrivacyPolicy(context: Context, url: String = "https://vetrivel-m21.github.io/brainrot-counter/") {
+        openUrl(context, url)
     }
 }
 

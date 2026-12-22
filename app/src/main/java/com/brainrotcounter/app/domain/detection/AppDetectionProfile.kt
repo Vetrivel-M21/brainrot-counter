@@ -16,20 +16,6 @@ enum class ShortFormApp(
         badgeCode = "IG",
         packageNames = setOf("com.instagram.android"),
         defaultDailyLimit = 100
-    ),
-    TIKTOK(
-        id = "tiktok",
-        displayName = "TikTok",
-        badgeCode = "TT",
-        packageNames = setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill"),
-        defaultDailyLimit = 100
-    ),
-    YOUTUBE(
-        id = "youtube",
-        displayName = "YouTube Shorts",
-        badgeCode = "YT",
-        packageNames = setOf("com.google.android.youtube"),
-        defaultDailyLimit = 100
     );
 
     companion object {
@@ -92,55 +78,7 @@ object AppDetectionProfiles {
         )
     )
 
-    val TIKTOK = AppDetectionProfile(
-        app = ShortFormApp.TIKTOK,
-        packageNames = ShortFormApp.TIKTOK.packageNames,
-        knownIds = listOf(
-            "viewpager",
-            "feed_pager",
-            "vertical_view_pager",
-            "aweme_view_pager",
-            "video_pager",
-            "player_view_pager",
-            "full_screen_feed"
-        ),
-        exclusionIds = listOf(
-            "search_result",
-            "discover",
-            "inbox",
-            "profile_pager",
-            "comment_list",
-            "chat_list",
-            "bottom_tab_bar",
-            "publish_container"
-        )
-    )
-
-    val YOUTUBE = AppDetectionProfile(
-        app = ShortFormApp.YOUTUBE,
-        packageNames = ShortFormApp.YOUTUBE.packageNames,
-        knownIds = listOf(
-            "reel_watch_pager",
-            "reel_recycler",
-            "shorts_player",
-            "reel_player_page_container",
-            "reel_watch_fragment_root",
-            "shorts_pivot_button",
-            "reel_player_overlay"
-        ),
-        exclusionIds = listOf(
-            "watch_list",
-            "results",
-            "browse_recycle_view",
-            "home_feed",
-            "engagement_panel",
-            "watch_while_time_bar",
-            "miniplayer",
-            "search_results"
-        )
-    )
-
-    val ALL_PROFILES: List<AppDetectionProfile> = listOf(INSTAGRAM, TIKTOK, YOUTUBE)
+    val ALL_PROFILES: List<AppDetectionProfile> = listOf(INSTAGRAM)
 
     val ALL_SUPPORTED_PACKAGES: Set<String> = ALL_PROFILES.flatMap { it.packageNames }.toSet()
 
@@ -149,10 +87,6 @@ object AppDetectionProfiles {
         return ALL_PROFILES.firstOrNull { packageName in it.packageNames }
     }
 
-    fun forApp(app: ShortFormApp): AppDetectionProfile = when (app) {
-        ShortFormApp.INSTAGRAM -> INSTAGRAM
-        ShortFormApp.TIKTOK -> TIKTOK
-        ShortFormApp.YOUTUBE -> YOUTUBE
-    }
+    fun forApp(app: ShortFormApp): AppDetectionProfile = INSTAGRAM
 }
 

@@ -7,15 +7,9 @@ package com.brainrotcounter.app.domain
 object DetectionConfig {
 
     const val INSTAGRAM_PACKAGE_NAME = "com.instagram.android"
-    const val TIKTOK_PACKAGE_NAME = "com.zhiliaoapp.musically"
-    const val TIKTOK_TRILL_PACKAGE_NAME = "com.ss.android.ugc.trill"
-    const val YOUTUBE_PACKAGE_NAME = "com.google.android.youtube"
 
     val SUPPORTED_PACKAGE_NAMES = setOf(
-        INSTAGRAM_PACKAGE_NAME,
-        TIKTOK_PACKAGE_NAME,
-        TIKTOK_TRILL_PACKAGE_NAME,
-        YOUTUBE_PACKAGE_NAME
+        INSTAGRAM_PACKAGE_NAME
     )
 
     /**

@@ -3,7 +3,15 @@ package com.brainrotcounter.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -33,9 +41,21 @@ class MainActivity : ComponentActivity() {
     private var accessibilityStatus by mutableStateOf(ServiceStatus.OFF)
     private var isOverlayGranted by mutableStateOf(false)
 
+    private lateinit var appUpdateManager: AppUpdateManager
+    private val updateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { /* User completed or dismissed Play update dialog */ }
+
+    private val installStateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+            appUpdateManager.completeUpdate()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        setupPlayInAppUpdates()
         val app = application as BrainRotApplication
         val container = app.appContainer
 
@@ -141,5 +161,57 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         accessibilityStatus = PermissionChecker.getAccessibilityStatus(this)
         isOverlayGranted = PermissionChecker.canDrawOverlays(this)
+        resumePendingPlayUpdate()
+    }
+
+    override fun onDestroy() {
+        if (::appUpdateManager.isInitialized) {
+            runCatching { appUpdateManager.unregisterListener(installStateListener) }
+        }
+        super.onDestroy()
+    }
+
+    private fun setupPlayInAppUpdates() {
+        runCatching {
+            appUpdateManager = AppUpdateManagerFactory.create(this)
+            appUpdateManager.registerListener(installStateListener)
+            appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                    val updateType = when {
+                        info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) && info.updatePriority() >= 4 ->
+                            AppUpdateType.IMMEDIATE
+                        info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) ->
+                            AppUpdateType.FLEXIBLE
+                        info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
+                            AppUpdateType.IMMEDIATE
+                        else -> null
+                    }
+                    if (updateType != null) {
+                        appUpdateManager.startUpdateFlowForResult(
+                            info,
+                            updateLauncher,
+                            AppUpdateOptions.newBuilder(updateType).build()
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun resumePendingPlayUpdate() {
+        if (!::appUpdateManager.isInitialized) return
+        runCatching {
+            appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+                if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                    appUpdateManager.completeUpdate()
+                } else if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                    appUpdateManager.startUpdateFlowForResult(
+                        info,
+                        updateLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                    )
+                }
+            }
+        }
     }
 }

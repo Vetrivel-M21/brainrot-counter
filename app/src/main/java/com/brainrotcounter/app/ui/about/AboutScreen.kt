@@ -14,7 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
+import com.brainrotcounter.app.ui.components.ClaySecondaryButton
+import com.brainrotcounter.app.util.InviteShareHelper
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +28,7 @@ import com.brainrotcounter.app.ui.components.StampBadge
 
 @Composable
 fun AboutScreen() {
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
 
     Column(
@@ -67,7 +71,7 @@ fun AboutScreen() {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Version: 1.0.0 (Clay Lab Edition)",
+                text = "Version: 1.1.1 (Clay Lab Edition)",
                 style = ClayTheme.typography.labelSmall,
                 color = ClayTheme.colors.inkMuted
             )
@@ -107,6 +111,32 @@ fun AboutScreen() {
                 style = ClayTheme.typography.caption,
                 color = ClayTheme.colors.ink
             )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        ClayCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "SHARE WITH FRIENDS",
+                style = ClayTheme.typography.dossierTag,
+                color = ClayTheme.colors.inkMuted
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Invite friends to try BrainRot Counter on Google Play.",
+                style = ClayTheme.typography.bodySmall,
+                color = ClayTheme.colors.ink
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            ClaySecondaryButton(
+                onClick = { InviteShareHelper.shareAppInvite(context) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "SHARE APP INVITE →",
+                    style = ClayTheme.typography.titleSmall
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))

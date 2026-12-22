@@ -185,58 +185,6 @@ fun StatsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 1b. Per-App Today Breakdown
-        ClayCard {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "PLATFORM BREAKDOWN (TODAY)",
-                    style = ClayTheme.typography.dossierTag,
-                    color = ClayTheme.colors.inkMuted
-                )
-                Text(
-                    text = if (limitMode == LimitMode.PER_APP) "PER-APP" else "SHARED",
-                    style = ClayTheme.typography.badgeLabel,
-                    color = ClayTheme.colors.primaryText
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                ShortFormApp.entries.forEach { app ->
-                    val count = appCounts[app] ?: 0
-                    val limit = perAppLimits[app] ?: app.defaultDailyLimit
-                    val isEnabled = app in enabledApps
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .background(ClayTheme.colors.cardSecondary, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = app.badgeCode,
-                            style = ClayTheme.typography.badgeLabel,
-                            color = if (isEnabled) ClayTheme.colors.primaryText else ClayTheme.colors.inkMuted
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = if (limitMode == LimitMode.PER_APP) "$count / $limit" else "$count",
-                            style = ClayTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (isEnabled) ClayTheme.colors.ink else ClayTheme.colors.inkMuted
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
         // 2. Bar Chart Section (7 Days vs 30 Days)
         ClayCard {
             Row(

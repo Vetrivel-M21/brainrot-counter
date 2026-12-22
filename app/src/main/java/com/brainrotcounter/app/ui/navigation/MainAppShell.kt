@@ -165,6 +165,7 @@ fun MainAppShell(
                             todayCount = todayEntity.count,
                             accessibilityStatus = accessibilityStatus,
                             isOverlayEnabled = isOverlayEnabled,
+                            isOverlayHidden = isOverlayHidden,
                             dailyLimit = dailyLimit,
                             limitMode = limitMode,
                             enabledApps = enabledApps,
@@ -174,6 +175,8 @@ fun MainAppShell(
                             activeDates = activeDates,
                             isTrackingPaused = isTrackingPaused,
                             isEstimated = counterState.isTimeFallbackActive,
+                            repository = dailyCountRepository,
+                            settingsStore = settingsStore,
                             onEnableAccessibility = onEnableAccessibility,
                             onEnableOverlay = onEnableOverlay,
                             onTogglePauseTracking = onTogglePauseTracking,
@@ -183,7 +186,8 @@ fun MainAppShell(
                                     dailyCountRepository?.evaluateAndPersistAchievements(customDailyLimit = it)
                                 }
                             },
-                            onNavigateCollection = { currentSubScreen = SubScreen.COLLECTION }
+                            onNavigateCollection = { currentSubScreen = SubScreen.COLLECTION },
+                            onNavigateWatch = { selectedTab = AppTab.WATCH }
                         )
                         AppTab.STATS -> StatsScreen(
                             history = history,
